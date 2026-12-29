@@ -21,6 +21,8 @@ import {
 } from '../src/lib/date'
 import { sleepWindow } from '../src/lib/sleep'
 import { periodRange } from '../src/lib/recap'
+import { levelProgress, stageForLevel } from '../src/lib/xp-rules'
+import { syncXpDays } from '../src/lib/xp-sync'
 import { addDemoExercises } from './demo-exercises'
 
 const prisma = new PrismaClient()
@@ -131,9 +133,11 @@ const GRATITUDE = [
 
 async function main() {
   const hashedPassword = await bcrypt.hash('demo1234', 10)
+  // A clean slate for XP too: frozen days would otherwise outlive the data they came from.
+  const mascot = { mascotAnimal: 'cat', mascotSeenStage: null, xpFrozenThrough: null }
   const user = await prisma.user.upsert({
     where: { email: 'demo@dailyrecap.com' },
-    update: {},
+    update: mascot,
     create: {
       email: 'demo@dailyrecap.com',
       name: 'Demo User',
@@ -143,6 +147,7 @@ async function main() {
       timezone: DEFAULT_TIMEZONE,
       weekStartDay: 'monday',
       theme: 'system',
+      ...mascot,
     },
   })
   console.log(`Demo user ready: ${user.email}`)
@@ -169,6 +174,7 @@ async function main() {
   await prisma.book.deleteMany(where)
   await prisma.tilNote.deleteMany(where)
   await prisma.goal.deleteMany(where)
+  await prisma.xpDay.deleteMany(where)
 
   const tz = user.timezone
   const today = todayKey(tz)
@@ -231,6 +237,7 @@ async function main() {
       sleeps.push({
         userId: user.id, date, bedtime: win.bedtime, wakeTime: win.wakeTime, duration: win.duration,
         quality: Math.max(1, Math.min(5, Math.round((sleepMinutes - 240) / 60 + between(-0.8, 0.8)))),
+        createdAt: win.wakeTime, updatedAt: win.wakeTime,
       })
     }
     const sleepEffect = sleepMinutes >= 420 ? 0.5 : sleepMinutes < 360 ? -0.8 : 0
@@ -470,6 +477,12 @@ async function main() {
   console.log(
     `Seeded ${DAYS} days: ${finances.length} transactions, ${habitLogs.length} habit check-ins, ${todos.length} tasks, ${journals.length} journal entries, ${sleeps.length} nights, ${priorities.length} priorities.`
   )
+
+  await syncXpDays(prisma, user.id, tz, today, { from: start })
+  const { _sum } = await prisma.xpDay.aggregate({ ...where, _sum: { xp: true } })
+  const totalXp = _sum.xp ?? 0
+  const { level } = levelProgress(totalXp)
+  console.log(`XP: ${totalXp} total, level ${level}, stage ${stageForLevel(level)}`)
 }
 
 main()
