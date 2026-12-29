@@ -1,5 +1,6 @@
 import "server-only";
 import prisma from "@/lib/prisma";
+import { currentStreak, loadActivityWindow } from "@/lib/activity-server";
 import {
   addDays,
   dateKeyInTz,
@@ -33,11 +34,6 @@ export async function buildDashboard(user: CurrentUser) {
   const month = monthRange(monthKeyOf(today));
   const todayBounds = dayBoundsInTz(today, tz);
 
-  // Trends (last 7 days) + streak share one window. 180 days lets long streaks
-  // show correctly while staying cheap for a single user (date-only selects).
-  const windowStartKey = addDays(today, -179);
-  const windowStartDate = dateKeyToDate(windowStartKey);
-  const windowTodoStart = dayBoundsInTz(windowStartKey, tz).start;
   const weekKeys = Array.from({ length: 7 }, (_, i) => addDays(today, -6 + i)); // old → new
 
   const [
@@ -51,12 +47,7 @@ export async function buildDashboard(user: CurrentUser) {
     recentHabitLogs,
     sleep,
     pomodoroToday,
-    winFinance,
-    winHabitLogs,
-    winTodos,
-    winJournals,
-    winSleep,
-    winPomodoro,
+    activity,
   ] = await Promise.all([
     prisma.finance.findMany({
       where: { userId, date: { gte: month.start, lt: month.end } },
@@ -100,31 +91,7 @@ export async function buildDashboard(user: CurrentUser) {
       where: { userId, isCompleted: true, date: todayDate },
       _sum: { duration: true },
     }),
-    // 60-day windows (trends + streak)
-    prisma.finance.findMany({
-      where: { userId, date: { gte: windowStartDate } },
-      select: { type: true, amount: true, date: true },
-    }),
-    prisma.habitLog.findMany({
-      where: { habit: { userId }, completed: true, date: { gte: windowStartDate } },
-      select: { date: true },
-    }),
-    prisma.todo.findMany({
-      where: { userId, isCompleted: true, completedAt: { gte: windowTodoStart } },
-      select: { completedAt: true },
-    }),
-    prisma.journal.findMany({
-      where: { userId, date: { gte: windowStartDate } },
-      select: { date: true, mood: true },
-    }),
-    prisma.sleepLog.findMany({
-      where: { userId, date: { gte: windowStartDate } },
-      select: { date: true, duration: true },
-    }),
-    prisma.pomodoroSession.findMany({
-      where: { userId, isCompleted: true, date: { gte: windowStartDate } },
-      select: { date: true, duration: true },
-    }),
+    loadActivityWindow(userId, tz, today),
   ]);
 
   const sum = (type: string, onlyToday = false) =>
@@ -154,52 +121,36 @@ export async function buildDashboard(user: CurrentUser) {
   const todayTodos = todos.map(serializeTodo).sort(compareTodos);
   const habitsTotal = habits.length;
 
-  // --- Per-day buckets over the window ---
+  // --- Per-day buckets over the activity window (shared by trends and streak) ---
   const expenseByDay = new Map<string, number>();
-  const financeActive = new Set<string>();
-  for (const f of winFinance) {
+  for (const f of activity.finances) {
     const k = dateToKey(f.date);
-    financeActive.add(k);
     if (f.type === "expense") expenseByDay.set(k, (expenseByDay.get(k) ?? 0) + f.amount);
   }
   const habitCountByDay = new Map<string, number>();
-  for (const h of winHabitLogs) {
+  for (const h of activity.habitLogs) {
     const k = dateToKey(h.date);
     habitCountByDay.set(k, (habitCountByDay.get(k) ?? 0) + 1);
   }
   const taskByDay = new Map<string, number>();
-  for (const t of winTodos) {
+  for (const t of activity.todos) {
     if (!t.completedAt) continue;
     const k = dateKeyInTz(t.completedAt, tz);
     taskByDay.set(k, (taskByDay.get(k) ?? 0) + 1);
   }
   const moodByDay = new Map<string, number>();
-  for (const j of winJournals) {
+  for (const j of activity.journals) {
     moodByDay.set(dateToKey(j.date), MOOD_SCORE[j.mood] ?? 0);
   }
   const sleepByDay = new Map<string, number>();
-  for (const s of winSleep) sleepByDay.set(dateToKey(s.date), s.duration);
+  for (const s of activity.sleepLogs) sleepByDay.set(dateToKey(s.date), s.duration);
   const focusByDay = new Map<string, number>();
-  for (const p of winPomodoro) {
+  for (const p of activity.focusSessions) {
     const k = dateToKey(p.date);
     focusByDay.set(k, (focusByDay.get(k) ?? 0) + p.duration);
   }
 
-  // Active-day set for the streak (any tracked signal counts).
-  const activeDays = new Set<string>([
-    ...financeActive,
-    ...habitCountByDay.keys(),
-    ...taskByDay.keys(),
-    ...moodByDay.keys(),
-    ...sleepByDay.keys(),
-    ...focusByDay.keys(),
-  ]);
-  let streak = 0;
-  let cursor = activeDays.has(today) ? today : addDays(today, -1);
-  while (activeDays.has(cursor)) {
-    streak++;
-    cursor = addDays(cursor, -1);
-  }
+  const streak = currentStreak(activity, tz, today);
 
   const week = weekKeys.map((k) => {
     const habitCount = habitCountByDay.get(k) ?? 0;

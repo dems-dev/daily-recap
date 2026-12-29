@@ -83,7 +83,12 @@ Catatan: "baca buku" dari usulan awal diganti catatan TIL, karena tabel `Book` t
 
 ### 5.2 Pengali streak
 
-Streak hari D adalah jumlah hari aktif berturut-turut yang berakhir di D. Definisi hari aktif sama dengan yang sudah dipakai di `src/lib/dashboard-server.ts`: ada transaksi, kebiasaan selesai, to-do selesai, jurnal, tidur, atau sesi fokus.
+Ada dua streak dengan tugas berbeda (keputusan Dhimas, 29 Desember 2026):
+
+- **Streak pengali** menentukan pengali XP dan dihitung ketat. Streak hari D adalah jumlah hari aktif berturut-turut yang berakhir di D, dan hari aktif berarti ada transaksi, kebiasaan selesai, to-do selesai, jurnal, tidur, atau sesi fokus yang **lolos aturan 48 jam dan bukan dari transaksi berulang**. Cukup melihat 14 hari ke belakang, karena pengali tertinggi mulai di 14 hari.
+- **Streak yang ditampilkan** di kartu maskot selalu sama persis dengan Dashboard: satu fungsi bersama di `src/lib/activity-server.ts` yang dipakai `dashboard-server.ts` dan `getProgress`, dengan jendela 180 hari, termasuk transaksi berulang dan catatan yang telat.
+
+Akibatnya pengali bisa lebih rendah daripada yang tersirat dari angka streak di layar, misalnya setelah mengisi catatan yang sudah lama lewat. Tabel di bawah memakai streak pengali.
 
 | Streak | Pengali |
 |---|---|

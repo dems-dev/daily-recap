@@ -256,15 +256,18 @@ git commit -m "feat(mascot): finance mood rules and mascot artwork"
 
 **Files:**
 - Modify: `prisma/schema.prisma` — model `XpDay` dan tiga kolom `User` persis seperti spec bagian 6
-- Create: `src/lib/xp-sync.ts`, `src/lib/xp-server.ts`
+- Create: `src/lib/xp-sync.ts`, `src/lib/xp-server.ts`, `src/lib/activity-server.ts`
+- Modify: `src/lib/dashboard-server.ts` — query jendela 180 hari dan perhitungan streak dipindah ke `activity-server.ts`
 - Test: `src/lib/xp-sync.db.test.ts` (pola sama dengan `src/lib/workout-records.db.test.ts`: `loadEnvConfig`, `describe.skipIf(!LOCAL_DB)`, pengguna uji dibuat dan dihapus sendiri)
 
 **Interfaces:**
 - Consumes: semua dari Tugas 1–3.
 - Produces (`xp-sync.ts`, semua menerima `db: PrismaClient`):
   - `loadDayInputs(db, userId: string, timeZone: string, from: DateKey, to: DateKey): Promise<Map<DateKey, DayInput>>` — satu entri per hari di rentang. Sumber dan filter per spec 5.1 dan 5.3: `HabitLog` dengan `completed = true` dan `updatedAt` lolos `withinGrace`; `activeHabits` = kebiasaan `isActive` dengan `createdAt` paling lambat akhir hari itu; `Finance` dengan `recurringId = null`; `Todo` per tanggal `completedAt` di zona waktu pengguna; `PomodoroSession` dengan `isCompleted`; `Journal`; `SleepLog`; `Workout`; `personalRecord` lewat `beatsPrevious` dengan maksimum `Exercise` dari semua hari sebelumnya; `SkillSession` (lewat `skill.userId`) dan `TilNote` untuk `learningEntries`. Semua kecuali to-do memakai `createdAt` untuk `withinGrace`.
-  - `syncXpDays(db, userId: string, timeZone: string, today: DateKey, opts?: { from?: DateKey }): Promise<{ streak: number }>`
+  - `syncXpDays(db, userId: string, timeZone: string, today: DateKey, opts?: { from?: DateKey }): Promise<void>`
   - `earliestActivityDay(db, userId: string, timeZone: string): Promise<DateKey | null>` — tanggal paling awal di antara semua sumber XP.
+- Produces (`activity-server.ts`, memakai `@/lib/prisma`) — satu-satunya perhitungan streak yang **ditampilkan** (spec 5.2), dipakai Dashboard dan `getProgress`:
+  - `loadActivityWindow(userId, timeZone, today)`, `currentStreak(window, timeZone, today): number`, `getCurrentStreak(userId, timeZone, today): Promise<number>`
 - Produces (`xp-server.ts`, memakai `@/lib/prisma`):
   - `type AreaProgress = { area: Area; xp: number; level: number; xpIntoLevel: number; xpForNextLevel: number }`
   - `type Progress = { totalXp: number; level: number; xpIntoLevel: number; xpForNextLevel: number; stage: Stage; mood: Mood; streak: number; animal: Animal | null; seenStage: number | null; activeDays: number; areas: AreaProgress[]; budget: { total: number; spent: number } | null }` — `areas` berisi 6 area dalam urutan `AREAS`, tanpa `general`; `activeDays` = jumlah tanggal berbeda di `XpDay`.
@@ -278,11 +281,13 @@ start = xpFrozenThrough + 1 hari, atau opts.from, atau tanggal User.createdAt (u
 muat DayInput dari start-14 sampai T, per jendela 60 hari
 untuk setiap hari D dari start sampai T:
   xp = dayXp(input[D], streakEndingAt(inputs, D))
-  upsert setiap area bernilai > 0 untuk (userId, D, area); kalau Prisma melempar P2002, ulangi sekali
+  simpan setiap area bernilai > 0 untuk (userId, D, area): baris baru lewat createMany skipDuplicates,
+  baris yang nilainya berubah lewat update, baris yang sama tidak ditulis
   kalau D >= T-2: hapus baris (userId, D) yang areanya tidak ada di xp
 kalau start <= lastFrozen: set xpFrozenThrough = lastFrozen
-streak = isActiveDay(T) ? streakEndingAt(T) : streakEndingAt(T-1)
 ```
+
+`streakEndingAt` di sini adalah **streak pengali** yang ketat (spec 5.2): hanya catatan yang lolos 48 jam dan bukan transaksi berulang, cukup 14 hari ke belakang. `Progress.streak` tidak diambil dari sini, tapi dari `getCurrentStreak`, supaya sama persis dengan Dashboard.
 
 `getProgress`: ambil `timezone`, `createdAt`, `mascotAnimal`, `mascotSeenStage` pengguna; `syncXpDays`; jumlahkan `XpDay` per area dengan `groupBy`; hitung level, tahap, ekspresi. Untuk ekspresi: jumlah `Budget` bulan berjalan, jumlah pengeluaran `type = "expense"` bulan berjalan (termasuk berulang), dan `loggedRecently` = ada `Finance` dengan `recurringId = null` dan `date` antara T−2 dan T. `budget` bernilai `null` kalau total anggaran 0.
 
