@@ -15,8 +15,15 @@ import { sleepWindow } from '@/lib/sleep'
 export const DEMO_DAYS = 90
 const tz = DEFAULT_TIMEZONE
 
+// Looking up a day's start takes ~0.5 ms, and one reset asks for the same 90 days thousands of times.
+const dayStarts = new Map<DateKey, number>()
+
 /** A real instant at local hour `h` on calendar day `key`. */
-export const at = (key: DateKey, h: number) => new Date(dayBoundsInTz(key, tz).start.getTime() + h * 3_600_000)
+export function at(key: DateKey, h: number) {
+  let start = dayStarts.get(key)
+  if (start === undefined) dayStarts.set(key, (start = dayBoundsInTz(key, tz).start.getTime()))
+  return new Date(start + h * 3_600_000)
+}
 
 const roundTo = (x: number, step: number) => Math.round(x / step) * step
 
@@ -39,11 +46,11 @@ export function createRandom() {
 }
 export type Random = ReturnType<typeof createRandom>
 
-/** This month's budgets. */
+/** This month's budgets, high enough that the generated spending never goes over their total. */
 export const DEMO_BUDGETS = [
-  { category: 'food', amount: 3_000_000 },
-  { category: 'shopping', amount: 1_500_000 },
-  { category: 'entertainment', amount: 400_000 },
+  { category: 'food', amount: 4_000_000 },
+  { category: 'shopping', amount: 3_000_000 },
+  { category: 'entertainment', amount: 1_000_000 },
   { category: 'transport', amount: 600_000 },
 ] as const
 
