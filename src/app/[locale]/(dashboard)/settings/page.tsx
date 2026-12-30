@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { signOut } from "next-auth/react";
-import { Bell, Download, KeyRound, Sparkles, Trash2, User } from "lucide-react";
+import { Bell, Download, KeyRound, Palette, Sparkles, Trash2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { PageHeader, useFailureToast } from "@/components/common";
+import { ThemePicker } from "@/components/layout/PreferencePickers";
 import { MascotSettings } from "@/components/mascot/MascotSettings";
 import { usePush } from "@/components/settings/use-push";
 import { sendJson, useInvalidate } from "@/hooks/use-json";
@@ -132,6 +133,24 @@ function ProfileSection({ me }: { me: Me }) {
             </Button>
           </div>
         </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+function AppearanceSection() {
+  const t = useTranslations("Settings");
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Palette className="size-4" aria-hidden /> {t("appearance")}
+        </CardTitle>
+        <CardDescription>{t("appearanceDescription")}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ThemePicker />
       </CardContent>
     </Card>
   );
@@ -475,6 +494,7 @@ export default function SettingsPage() {
       ) : (
         <>
           <ProfileSection key={me.email} me={me} />
+          <AppearanceSection />
           <MascotSettings />
           <ReminderSection me={me} />
           <AiSection me={me} />
