@@ -2,6 +2,7 @@ import prisma from "@/lib/prisma";
 import { getCurrentStreak } from "@/lib/activity-server";
 import { loadBudgets } from "@/lib/budget-server";
 import { addDays, dateKeyToDate, daysInMonth, monthKeyOf, resolveTimezone, todayKey } from "@/lib/date";
+import { isDemoEmail } from "@/lib/demo";
 import { isAnimal, type Animal } from "@/lib/mascot";
 import { financeMood, MOOD_RULES, type Mood } from "@/lib/mascot-mood";
 import { AREAS, levelProgress, stageForLevel, type Area, type Stage } from "@/lib/xp-rules";
@@ -24,6 +25,8 @@ export type Progress = {
   mood: Mood;
   streak: number;
   animal: Animal | null;
+  /** The shared demo account: seenStage is null, each visitor's tab remembers it. */
+  isDemo: boolean;
   seenStage: number | null;
   /** Days that earned XP. */
   activeDays: number;
@@ -39,10 +42,11 @@ export type Progress = {
 export async function getProgress(userId: string): Promise<Progress> {
   const user = await prisma.user.findUniqueOrThrow({
     where: { id: userId },
-    select: { timezone: true, mascotAnimal: true, mascotSeenStage: true },
+    select: { email: true, timezone: true, mascotAnimal: true, mascotSeenStage: true },
   });
   const timeZone = resolveTimezone(user.timezone);
   const today = todayKey(timeZone);
+  const isDemo = isDemoEmail(user.email);
   const monthKey = monthKeyOf(today);
 
   await syncXpDays(prisma, userId, timeZone, today);
@@ -81,7 +85,8 @@ export async function getProgress(userId: string): Promise<Progress> {
     }),
     streak,
     animal: isAnimal(user.mascotAnimal) ? user.mascotAnimal : null,
-    seenStage: user.mascotSeenStage,
+    isDemo,
+    seenStage: isDemo ? null : user.mascotSeenStage,
     activeDays: byDate.length,
     areas: AREAS.filter((area) => area !== "general").map((area) => {
       const xp = xpByArea.get(area) ?? 0;

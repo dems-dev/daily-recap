@@ -237,7 +237,7 @@ describe.skipIf(!LOCAL_DB)("XpDay sync against local Postgres", () => {
   it("getProgress pengguna baru: telur, level 0, relaxed", async () => {
     expect(await server.getProgress(userId)).toMatchObject({
       totalXp: 0, level: 0, xpIntoLevel: 0, xpForNextLevel: 40, stage: "egg", mood: "relaxed",
-      streak: 0, animal: null, seenStage: null, activeDays: 0, budget: null,
+      streak: 0, animal: null, isDemo: false, seenStage: null, activeDays: 0, budget: null,
     });
   });
 
