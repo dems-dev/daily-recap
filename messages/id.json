@@ -101,9 +101,9 @@
     "settings": "Pengaturan",
     "logout": "Keluar",
     "recap": "Rapor",
-    "openMenu": "Buka menu",
+    "menu": "Menu",
     "assistant": "Asisten AI",
-    "more": "Lainnya",
+    "more": "LAINNYA",
     "progress": "Level"
   },
   "Auth": {
@@ -399,6 +399,7 @@
     "theme": "Tema",
     "light": "Terang",
     "dark": "Gelap",
+    "systemShort": "Sistem",
     "system": "Ikuti sistem"
   },
   "QuickAdd": {
@@ -564,6 +565,8 @@
   },
   "Settings": {
     "pageTitle": "Pengaturan",
+    "appearance": "Tampilan",
+    "appearanceDescription": "Tema terang atau gelap. Berlaku langsung di perangkat ini.",
     "profile": "Profil & preferensi",
     "name": "Nama",
     "language": "Bahasa",

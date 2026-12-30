@@ -101,9 +101,9 @@
     "settings": "Settings",
     "logout": "Logout",
     "recap": "Report",
-    "openMenu": "Open menu",
+    "menu": "Menu",
     "assistant": "AI Assistant",
-    "more": "More",
+    "more": "MORE",
     "progress": "Level"
   },
   "Auth": {
@@ -399,6 +399,7 @@
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
+    "systemShort": "System",
     "system": "System"
   },
   "QuickAdd": {
@@ -564,6 +565,8 @@
   },
   "Settings": {
     "pageTitle": "Settings",
+    "appearance": "Appearance",
+    "appearanceDescription": "Light or dark theme. Applies right away on this device.",
     "profile": "Profile & preferences",
     "name": "Name",
     "language": "Language",

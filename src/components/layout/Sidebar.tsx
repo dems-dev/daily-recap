@@ -95,11 +95,11 @@ export function navLabelKey(item: { key: string }) {
   return item.key === "finance" ? "transactions" : item.key;
 }
 
-const VISIBLE_NAV = NAV.map((g) => ({ ...g, items: g.items.filter((i) => i.ready) })).filter(
+export const VISIBLE_NAV = NAV.map((g) => ({ ...g, items: g.items.filter((i) => i.ready) })).filter(
   (g) => g.items.length > 0
 );
 
-export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent() {
   const t = useTranslations("Navigation");
   const pathname = usePathname();
   const { data: session } = useSession();
@@ -125,7 +125,6 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={onNavigate}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
                       "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
@@ -170,7 +169,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function Sidebar() {
-  // Desktop only. On mobile, navigation lives in <BottomNav> (with a "More" sheet).
+  // Desktop only. On mobile, navigation lives in <BottomNav> and its <MenuSheet>.
   return (
     <div className="hidden md:flex h-full w-[280px] flex-col border-r border-border/50 bg-background/40 backdrop-blur-xl">
       <SidebarContent />
