@@ -134,22 +134,18 @@ export function TodoDialog({
               <FieldError message={formState.errors.description?.message} />
             </div>
           </form>
-          <DialogFooter className="sm:justify-between">
-            {todo ? (
-              <Button variant="ghost" className="gap-1.5 text-destructive" onClick={() => setConfirmDelete(true)}>
+          <DialogFooter>
+            {todo && (
+              <Button variant="ghost" className="gap-1.5 text-destructive md:mr-auto" onClick={() => setConfirmDelete(true)}>
                 <Trash2 /> {tc("delete")}
               </Button>
-            ) : (
-              <span />
             )}
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => onOpenChange(false)}>
-                {tc("cancel")}
-              </Button>
-              <Button type="submit" form="todo-form" disabled={formState.isSubmitting}>
-                {tc("save")}
-              </Button>
-            </div>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              {tc("cancel")}
+            </Button>
+            <Button type="submit" form="todo-form" disabled={formState.isSubmitting}>
+              {tc("save")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
