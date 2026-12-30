@@ -9,6 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Flag } from "@/components/ui/flag";
 import { useQuickAdd } from "@/components/quick-add/QuickAddProvider";
 
+/** Desktop only. On mobile each page has its own heading, and the menu holds theme and language. */
 export function Header({ date }: { date: React.ReactNode }) {
   const t = useTranslations("Header");
   const locale = useLocale();
@@ -22,8 +23,8 @@ export function Header({ date }: { date: React.ReactNode }) {
   };
 
   return (
-    <header className="flex h-14 items-center justify-between gap-2 border-b bg-card/80 px-4 backdrop-blur-xl lg:px-6">
-      <span className="hidden text-sm font-medium text-muted-foreground sm:inline-block">
+    <header className="hidden h-14 items-center justify-between gap-2 border-b bg-card/80 px-4 backdrop-blur-xl md:flex lg:px-6">
+      <span className="text-sm font-medium text-muted-foreground">
         {date}
       </span>
 
@@ -31,7 +32,7 @@ export function Header({ date }: { date: React.ReactNode }) {
         <Button variant="outline" size="sm" className="gap-2 text-muted-foreground" onClick={() => openPalette()}>
           <Zap className="h-4 w-4" />
           <span>{t("quickAdd")}</span>
-          <kbd className="hidden rounded border bg-muted px-1.5 font-mono text-[10px] sm:inline">Ctrl K</kbd>
+          <kbd className="rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>
         </Button>
 
         <DropdownMenu>
