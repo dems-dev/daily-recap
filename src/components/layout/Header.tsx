@@ -7,20 +7,15 @@ import { Moon, Sun, Globe, Zap } from "lucide-react";
 import { useTheme } from "next-themes";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Flag } from "@/components/ui/flag";
-import { format } from "date-fns";
-import { useDateLocale } from "@/components/common";
 import { useQuickAdd } from "@/components/quick-add/QuickAddProvider";
 
-export function Header() {
+export function Header({ date }: { date: React.ReactNode }) {
   const t = useTranslations("Header");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const { setTheme } = useTheme();
-  const dateLocale = useDateLocale();
   const { openPalette } = useQuickAdd();
-
-  const formattedDate = format(new Date(), "EEEE, d MMMM yyyy", { locale: dateLocale });
 
   const switchLocale = (newLocale: "id" | "en") => {
     router.replace(pathname, { locale: newLocale });
@@ -28,8 +23,8 @@ export function Header() {
 
   return (
     <header className="flex h-14 items-center justify-between gap-2 border-b bg-card/80 px-4 backdrop-blur-xl lg:px-6">
-      <span className="hidden text-sm font-medium text-muted-foreground sm:inline-block" suppressHydrationWarning>
-        {formattedDate}
+      <span className="hidden text-sm font-medium text-muted-foreground sm:inline-block">
+        {date}
       </span>
 
       <div className="flex flex-1 items-center justify-end gap-2">

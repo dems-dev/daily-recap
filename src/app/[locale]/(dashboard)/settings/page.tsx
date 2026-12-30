@@ -63,6 +63,8 @@ function ProfileSection({ me }: { me: Me }) {
       toast.add({ title: tc("saved"), type: "success" });
       invalidate();
       if (form.locale !== me.locale) router.replace(pathname, { locale: form.locale as "id" | "en" });
+      // The header's date is rendered by the layout, for the timezone it knew.
+      else if (form.timezone !== me.timezone) router.refresh();
     } catch (err) {
       onFail(err);
     } finally {
