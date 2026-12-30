@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "@/components/ui/toast";
+import { PageTitle } from "@/components/layout/PageTitle";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
@@ -20,8 +21,8 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Dashboard" });
 
+  // No `title` here: <PageTitle> renders it, and a second one would win or duplicate it.
   return {
-    title: `Daily Recap | ${t("title")}`,
     description: t("metaDescription"),
     applicationName: "Daily Recap",
     appleWebApp: { capable: true, title: "Daily Recap", statusBarStyle: "default" },
@@ -64,6 +65,7 @@ export default async function RootLayout({
       <body className="antialiased">
         <SessionProvider>
           <NextIntlClientProvider messages={messages}>
+            <PageTitle />
             <ThemeProvider
               attribute="class"
               defaultTheme="system"

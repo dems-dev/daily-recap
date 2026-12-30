@@ -37,7 +37,7 @@ type NavGroup = { key: string; items: NavItem[] };
 
 // Modules with `ready: false` are not built yet; their pages exist but stay out of
 // the menu until they work. Flip the flag when a module is finished.
-const NAV: NavGroup[] = [
+export const NAV: NavGroup[] = [
   {
     key: "overview",
     items: [
@@ -90,6 +90,11 @@ const NAV: NavGroup[] = [
   { key: "system", items: [{ key: "settings", href: "/settings", icon: Settings, ready: true }] },
 ];
 
+/** Key in the Navigation messages, shared by the menu and the tab title. */
+export function navLabelKey(item: { key: string }) {
+  return item.key === "finance" ? "transactions" : item.key;
+}
+
 const VISIBLE_NAV = NAV.map((g) => ({ ...g, items: g.items.filter((i) => i.ready) })).filter(
   (g) => g.items.length > 0
 );
@@ -133,7 +138,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       "h-5 w-5 transition-transform duration-200", 
                       isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary group-hover:scale-110"
                     )} />
-                    {t(item.key === "finance" ? "transactions" : item.key)}
+                    {t(navLabelKey(item))}
                   </Link>
                 );
               })}
