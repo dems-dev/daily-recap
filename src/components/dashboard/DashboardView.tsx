@@ -41,6 +41,7 @@ import { dateKeyToLocalDate } from "@/lib/date";
 import { WeeklyPriorities } from "@/components/plans/WeeklyPriorities";
 import { MoodIcon } from "@/components/common";
 import { MascotCard } from "@/components/mascot/MascotCard";
+import { formatFullDate, type TimeOfDay } from "@/lib/user-clock";
 import type { Progress } from "@/lib/xp-server";
 
 type Activity = {
@@ -154,10 +155,13 @@ export function DashboardView({
   data,
   progress,
   firstName,
+  timeOfDay,
 }: {
   data: DashboardData;
   progress: Progress;
   firstName: string;
+  /** In the user's timezone, decided on the server like the rest of `data`. */
+  timeOfDay: TimeOfDay;
 }) {
   const t = useTranslations("Dashboard");
   const tJournal = useTranslations("Journal");
@@ -169,17 +173,7 @@ export function DashboardView({
   const locale = useLocale();
   const reduce = useReducedMotion();
 
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    let timeOfDay = t("morning");
-    if (hour >= 11 && hour < 15) timeOfDay = t("afternoon");
-    else if (hour >= 15 && hour < 18) timeOfDay = t("evening");
-    else if (hour >= 18 || hour < 4) timeOfDay = t("night");
-    return t("greeting", { time: timeOfDay, name: firstName });
-  };
-
   const recapPending = !data.mind.mood;
-  const formattedDate = format(new Date(), "EEEE, d MMMM yyyy", { locale: dateLocale });
 
   // Today's completion: average of the signals the user actually has in play.
   const parts: number[] = [];
@@ -227,11 +221,11 @@ export function DashboardView({
           />
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-3">
-              <p className="text-sm font-medium text-white/70" suppressHydrationWarning>
-                {formattedDate}
+              <p className="text-sm font-medium text-white/70">
+                {formatFullDate(data.today, dateLocale)}
               </p>
-              <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl" suppressHydrationWarning>
-                {getGreeting()}
+              <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+                {t("greeting", { time: t(timeOfDay), name: firstName })}
               </h1>
               <p className="max-w-md text-sm text-white/80">
                 {tasksLeft > 0

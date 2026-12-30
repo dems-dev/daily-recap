@@ -5,6 +5,7 @@ import { buildDashboard } from "@/lib/dashboard-server";
 import { todayKey } from "@/lib/date";
 import { materializeRecurring } from "@/lib/recurring-server";
 import { getCurrentUser } from "@/lib/session";
+import { timeOfDay } from "@/lib/user-clock";
 import { getProgress } from "@/lib/xp-server";
 import { redirect } from "@/i18n/routing";
 
@@ -34,7 +35,14 @@ async function DashboardContent({ locale }: { locale: string }) {
   await materializeRecurring(user.id, todayKey(user.timezone));
   const [data, progress] = await Promise.all([buildDashboard(user), getProgress(user.id)]);
 
-  return <DashboardView data={data} progress={progress} firstName={user.name?.split(" ")[0] ?? ""} />;
+  return (
+    <DashboardView
+      data={data}
+      progress={progress}
+      firstName={user.name?.split(" ")[0] ?? ""}
+      timeOfDay={timeOfDay(new Date(), user.timezone)}
+    />
+  );
 }
 
 function DashboardSkeleton() {
