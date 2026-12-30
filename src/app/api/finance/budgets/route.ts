@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { badRequest, readJson, serverError, unauthorized, validationError } from "@/lib/api";
-import { isMonthKey, monthKeyOf, monthRange, parseMonthKey, todayKey } from "@/lib/date";
+import { isMonthKey, monthKeyOf, parseMonthKey, todayKey } from "@/lib/date";
+import { loadBudgets } from "@/lib/budget-server";
 import { budgetSchema } from "@/lib/finance";
 import { materializeRecurring } from "@/lib/recurring-server";
 
@@ -16,32 +17,11 @@ export async function GET(req: Request) {
     if (!isMonthKey(month)) return badRequest("Invalid month");
 
     await materializeRecurring(user.id, todayKey(user.timezone));
-    const { year, month: monthNum } = parseMonthKey(month);
-    const range = monthRange(month);
-
-    const [budgets, spending] = await Promise.all([
-      prisma.budget.findMany({
-        where: { userId: user.id, year, month: monthNum },
-        orderBy: { category: "asc" },
-      }),
-      prisma.finance.groupBy({
-        by: ["category"],
-        where: { userId: user.id, type: "expense", date: { gte: range.start, lt: range.end } },
-        _sum: { amount: true },
-      }),
-    ]);
-
-    const spentBy = new Map(spending.map((s) => [s.category, s._sum.amount ?? 0]));
 
     return NextResponse.json({
       month,
       currency: user.currency,
-      budgets: budgets.map((b) => ({
-        id: b.id,
-        category: b.category,
-        amount: b.amount,
-        spent: spentBy.get(b.category) ?? 0,
-      })),
+      budgets: await loadBudgets(user.id, month),
     });
   } catch (error) {
     return serverError(error);

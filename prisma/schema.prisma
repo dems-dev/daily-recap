@@ -24,6 +24,10 @@ model User {
   lastReminderAt  DateTime?
   // User can turn AI features off; they only work when the server has AI configured too
   aiEnabled       Boolean @default(true)
+  // Mascot and XP; see src/lib/xp-sync.ts
+  mascotAnimal    String?   // "cat"|"pig"|"chicken"|"rabbit"; null = not picked yet
+  mascotSeenStage Int?      // last stage whose animation was shown (0 = egg ... 4 = king)
+  xpFrozenThrough DateTime? // every day up to this calendar date is locked in XpDay
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -48,6 +52,23 @@ model User {
   pushSubscriptions     PushSubscription[]
   weeklyPriorities      WeeklyPriority[]
   wishlistItems         WishlistItem[]
+  xpDays                XpDay[]
+}
+
+/// XP earned per calendar day and area. Rows older than two days are frozen, so
+/// later edits, deletions and rule changes never lower a level.
+model XpDay {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime // calendar date
+  area      String   // "finance"|"habits"|"productivity"|"mind"|"health"|"learning"|"general"
+  xp        Int      // streak multiplier included
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date, area])
+  @@index([userId, area])
 }
 
 model Finance {

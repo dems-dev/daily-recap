@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { PageHeader, useFailureToast } from "@/components/common";
+import { MascotSettings } from "@/components/mascot/MascotSettings";
 import { usePush } from "@/components/settings/use-push";
 import { sendJson, useInvalidate } from "@/hooks/use-json";
 import { useMe, type Me } from "@/hooks/use-me";
@@ -468,6 +469,7 @@ export default function SettingsPage() {
       ) : (
         <>
           <ProfileSection key={me.email} me={me} />
+          <MascotSettings />
           <ReminderSection me={me} />
           <AiSection me={me} />
           <PasswordSection />

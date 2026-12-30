@@ -103,7 +103,8 @@
     "recap": "Recap",
     "openMenu": "Buka menu",
     "assistant": "Asisten AI",
-    "more": "Lainnya"
+    "more": "Lainnya",
+    "progress": "Level"
   },
   "Auth": {
     "login": "Masuk",
@@ -1224,5 +1225,64 @@
         "desc": "Analitik lintas-modul & asisten yang menjawab dari datamu sendiri."
       }
     }
+  },
+  "Progress": {
+    "title": "{animal} {stage}",
+    "level": "Level {level}",
+    "xpToNext": "{current}/{total} XP",
+    "streak": "Rentetan {days} hari",
+    "stage": {
+      "egg": "Telur",
+      "baby": "Bayi",
+      "teen": "Remaja",
+      "knight": "Kesatria",
+      "king": "Raja"
+    },
+    "mood": {
+      "happy": "Keuanganmu bulan ini aman. Senangnya!",
+      "relaxed": "Santai saja, semua terkendali.",
+      "worried": "Anggaran bulan ini mulai menipis. Pelan-pelan, ya.",
+      "sad": "Anggaran bulan ini sudah terlewati. Yuk, atur lagi bareng."
+    },
+    "moodWord": {
+      "happy": "senang",
+      "relaxed": "santai",
+      "worried": "cemas",
+      "sad": "sedih"
+    },
+    "animal": {
+      "cat": "Kucing",
+      "pig": "Babi",
+      "chicken": "Ayam",
+      "rabbit": "Kelinci"
+    },
+    "area": {
+      "finance": "Keuangan",
+      "habits": "Kebiasaan",
+      "productivity": "Produktivitas",
+      "mind": "Mental",
+      "health": "Kesehatan",
+      "learning": "Belajar"
+    },
+    "alt": "{animal} tahap {stage}, sedang {mood}",
+    "altEgg": "{animal} tahap {stage}",
+    "eggHint": "Terus mencatat, ya, supaya telurnya menetas.",
+    "pickTitle": "Pilih teman harianmu",
+    "pickSubtitle": "Ia tumbuh dari catatanmu dan bereaksi pada anggaranmu. Bisa diganti kapan saja di Pengaturan.",
+    "hatchTitle": "{animal}mu menetas!",
+    "fastForward": "{animal}mu langsung tumbuh jadi {stage} berkat {days} hari catatanmu.",
+    "evolveTitle": "{animal}mu naik tahap!",
+    "stageReached": "Sekarang ia ada di tahap {stage}.",
+    "continue": "Lanjut",
+    "pageTitle": "Level",
+    "totalXp": "Total {xp} XP",
+    "areasTitle": "Level per area",
+    "stagesTitle": "Tahap pertumbuhan",
+    "lockedAt": "Mulai level {level}",
+    "currentStage": "Tahap sekarang",
+    "reached": "Tercapai",
+    "budgetThisMonth": "Anggaran bulan ini",
+    "changeAnimal": "Hewan pendamping",
+    "changeAnimalHint": "Ganti kapan saja. XP dan tahapnya tetap."
   }
 }

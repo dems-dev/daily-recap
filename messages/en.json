@@ -103,7 +103,8 @@
     "recap": "Recap",
     "openMenu": "Open menu",
     "assistant": "AI Assistant",
-    "more": "More"
+    "more": "More",
+    "progress": "Level"
   },
   "Auth": {
     "login": "Login",
@@ -1224,5 +1225,64 @@
         "desc": "Cross-module analytics and an assistant that answers from your own data."
       }
     }
+  },
+  "Progress": {
+    "title": "{stage} {animal}",
+    "level": "Level {level}",
+    "xpToNext": "{current}/{total} XP",
+    "streak": "{days}-day streak",
+    "stage": {
+      "egg": "Egg",
+      "baby": "Baby",
+      "teen": "Teen",
+      "knight": "Knight",
+      "king": "King"
+    },
+    "mood": {
+      "happy": "Your money is on track this month. Hooray!",
+      "relaxed": "Taking it easy, all under control.",
+      "worried": "This month's budget is running low. Easy does it.",
+      "sad": "This month's budget is used up. Let's sort it out together."
+    },
+    "moodWord": {
+      "happy": "happy",
+      "relaxed": "relaxed",
+      "worried": "worried",
+      "sad": "sad"
+    },
+    "animal": {
+      "cat": "Cat",
+      "pig": "Pig",
+      "chicken": "Chicken",
+      "rabbit": "Rabbit"
+    },
+    "area": {
+      "finance": "Finance",
+      "habits": "Habits",
+      "productivity": "Productivity",
+      "mind": "Mind",
+      "health": "Health",
+      "learning": "Learning"
+    },
+    "alt": "{animal} at the {stage} stage, feeling {mood}",
+    "altEgg": "{animal} at the {stage} stage",
+    "eggHint": "Keep logging to help the egg hatch.",
+    "pickTitle": "Pick your daily companion",
+    "pickSubtitle": "It grows with what you log and reacts to your budget. You can change it any time in Settings.",
+    "hatchTitle": "Your {animal} hatched!",
+    "fastForward": "Your {animal} grew straight into a {stage} thanks to {days} days of logging.",
+    "evolveTitle": "Your {animal} reached a new stage!",
+    "stageReached": "It is now at the {stage} stage.",
+    "continue": "Continue",
+    "pageTitle": "Level",
+    "totalXp": "{xp} XP in total",
+    "areasTitle": "Level by area",
+    "stagesTitle": "Growth stages",
+    "lockedAt": "From level {level}",
+    "currentStage": "Current stage",
+    "reached": "Reached",
+    "budgetThisMonth": "This month's budget",
+    "changeAnimal": "Companion animal",
+    "changeAnimalHint": "Change it any time. Your XP and stage stay the same."
   }
 }
