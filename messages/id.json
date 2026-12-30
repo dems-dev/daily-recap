@@ -599,6 +599,8 @@
     "exportCsv": "Ekspor transaksi (CSV)",
     "deleteAccount": "Hapus akun",
     "deleteAccountDescription": "Akun dan semua data (keuangan, tugas, kebiasaan, jurnal) dihapus permanen. Ekspor dulu kalau ingin menyimpan salinan.",
+    "demoPasswordLocked": "Kata sandi akun demo tidak bisa diganti karena akun ini dipakai bersama.",
+    "demoDeleteLocked": "Akun demo tidak bisa dihapus karena dipakai bersama. Datanya dikembalikan ke awal setiap malam.",
     "deleteConfirmTitle": "Hapus akun secara permanen?",
     "deleteConfirmDescription": "Semua data untuk {email} akan dihapus dan tidak bisa dikembalikan. Masukkan kata sandi untuk melanjutkan.",
     "deleteForever": "Hapus permanen",

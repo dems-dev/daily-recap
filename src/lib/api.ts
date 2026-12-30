@@ -5,6 +5,11 @@ export function unauthorized() {
   return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 }
 
+/** The demo account is shared, so visitors cannot lock each other out of it. */
+export function demoForbidden() {
+  return NextResponse.json({ message: "Not available on the demo account", code: "demoAccount" }, { status: 403 });
+}
+
 export function notFound() {
   return NextResponse.json({ message: "Not found" }, { status: 404 });
 }

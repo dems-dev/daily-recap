@@ -18,6 +18,7 @@ import { usePush } from "@/components/settings/use-push";
 import { sendJson, useInvalidate } from "@/hooks/use-json";
 import { useMe, type Me } from "@/hooks/use-me";
 import { usePathname, useRouter } from "@/i18n/routing";
+import { isDemoEmail } from "@/lib/demo";
 import { CURRENCIES, LOCALES, WEEK_START_DAYS } from "@/lib/settings";
 
 const selectClass =
@@ -289,8 +290,9 @@ function AiSection({ me }: { me: Me }) {
   );
 }
 
-function PasswordSection() {
+function PasswordSection({ me }: { me: Me }) {
   const t = useTranslations("Settings");
+  const isDemo = isDemoEmail(me.email);
   const onFail = useFailureToast();
   const [form, setForm] = useState({ currentPassword: "", newPassword: "", confirm: "" });
   const [error, setError] = useState<string | null>(null);
@@ -329,23 +331,24 @@ function PasswordSection() {
         <CardTitle className="flex items-center gap-2">
           <KeyRound className="size-4" aria-hidden /> {t("security")}
         </CardTitle>
+        {isDemo && <CardDescription>{t("demoPasswordLocked")}</CardDescription>}
       </CardHeader>
       <CardContent>
         <form onSubmit={save} className="grid gap-4 sm:grid-cols-3">
           <Field id="s-current" label={t("currentPassword")}>
-            <Input id="s-current" type="password" autoComplete="current-password" required value={form.currentPassword} onChange={set("currentPassword")} />
+            <Input id="s-current" type="password" disabled={isDemo} autoComplete="current-password" required value={form.currentPassword} onChange={set("currentPassword")} />
           </Field>
           <Field id="s-new" label={t("newPassword")}>
-            <Input id="s-new" type="password" autoComplete="new-password" minLength={8} required value={form.newPassword} onChange={set("newPassword")} />
+            <Input id="s-new" type="password" disabled={isDemo} autoComplete="new-password" minLength={8} required value={form.newPassword} onChange={set("newPassword")} />
           </Field>
           <Field id="s-confirm" label={t("confirmPassword")}>
-            <Input id="s-confirm" type="password" autoComplete="new-password" required value={form.confirm} onChange={set("confirm")} />
+            <Input id="s-confirm" type="password" disabled={isDemo} autoComplete="new-password" required value={form.confirm} onChange={set("confirm")} />
           </Field>
           <div className="flex items-center justify-between gap-2 sm:col-span-3">
             <p className="text-sm text-destructive" role="alert">
               {error}
             </p>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving || isDemo}>
               {t("changePassword")}
             </Button>
           </div>
@@ -357,6 +360,7 @@ function PasswordSection() {
 
 function DataSection({ me }: { me: Me }) {
   const t = useTranslations("Settings");
+  const isDemo = isDemoEmail(me.email);
   const tc = useTranslations("Common");
   const onFail = useFailureToast();
   const [open, setOpen] = useState(false);
@@ -412,8 +416,8 @@ function DataSection({ me }: { me: Me }) {
 
         <div className="rounded-lg border border-destructive/40 p-4">
           <p className="text-sm font-medium">{t("deleteAccount")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t("deleteAccountDescription")}</p>
-          <Button variant="destructive" className="mt-3 gap-1.5" onClick={() => setOpen(true)}>
+          <p className="mt-1 text-sm text-muted-foreground">{t(isDemo ? "demoDeleteLocked" : "deleteAccountDescription")}</p>
+          <Button variant="destructive" className="mt-3 gap-1.5" disabled={isDemo} onClick={() => setOpen(true)}>
             <Trash2 /> {t("deleteAccount")}
           </Button>
         </div>
@@ -472,7 +476,7 @@ export default function SettingsPage() {
           <MascotSettings />
           <ReminderSection me={me} />
           <AiSection me={me} />
-          <PasswordSection />
+          <PasswordSection me={me} />
           <DataSection me={me} />
         </>
       )}

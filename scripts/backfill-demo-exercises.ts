@@ -12,8 +12,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import { addDemoExercises } from "../prisma/demo-exercises";
-
-const DEMO_EMAIL = "demo@dailyrecap.com";
+import { DEMO_EMAIL } from "../src/lib/demo";
 
 async function main() {
   const apply = process.argv.includes("--apply");
