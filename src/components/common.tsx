@@ -116,7 +116,7 @@ export function PageHeader({
       </div>
       {children && (
         // Touch-sized controls on mobile, whatever size the page asked for.
-        <div className="flex max-w-full flex-wrap items-center gap-2 max-md:**:data-[slot=button]:min-h-11 max-md:**:data-[slot=button]:min-w-11 max-md:**:data-[slot=tabs-list]:h-11!">
+        <div className="flex max-w-full flex-wrap items-center gap-2 max-md:**:data-[slot=button]:min-h-11 max-md:**:data-[slot=button]:min-w-11 max-md:**:data-[slot=tabs-list]:h-13!">
           {children}
         </div>
       )}
