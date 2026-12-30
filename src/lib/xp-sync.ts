@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { addDays, dateKeyInTz, dateKeyToDate, dateToKey, dayBoundsInTz, type DateKey } from "./date";
 import { beatsPrevious, dayXp, emptyDay, streakEndingAt, withinGrace, type DayInput, type ExerciseBest } from "./xp";
 
@@ -12,7 +12,7 @@ const maxOf = (a: number | null, b: number | null) => (a === null ? b : b === nu
 
 /** What each day in [from, to] earns XP for, one query per source. */
 export async function loadDayInputs(
-  db: PrismaClient,
+  db: Prisma.TransactionClient,
   userId: string,
   timeZone: string,
   from: DateKey,
@@ -138,7 +138,7 @@ export async function loadDayInputs(
  * that is the day the account was created.
  */
 export async function syncXpDays(
-  db: PrismaClient,
+  db: Prisma.TransactionClient,
   userId: string,
   timeZone: string,
   today: DateKey,
@@ -199,7 +199,7 @@ export async function syncXpDays(
 
 /** The first day with anything that can earn XP, or null for an empty account. */
 export async function earliestActivityDay(
-  db: PrismaClient,
+  db: Prisma.TransactionClient,
   userId: string,
   timeZone: string
 ): Promise<DateKey | null> {
