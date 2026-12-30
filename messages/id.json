@@ -35,7 +35,7 @@
       "habit": "Kebiasaan"
     },
     "metaDescription": "Catat keuangan, tugas, kebiasaan, dan jurnal - lalu lihat recap harimu.",
-    "quickAdd": "Tambah cepat",
+    "quickAdd": "Catat cepat",
     "addTransaction": "Transaksi",
     "addTask": "Tugas",
     "openRecap": "Recap hari ini",
@@ -394,7 +394,7 @@
     "noResults": "Tidak ada entri yang cocok."
   },
   "Header": {
-    "quickAdd": "Tambah cepat",
+    "quickAdd": "Catat cepat",
     "language": "Bahasa",
     "theme": "Tema",
     "light": "Terang",
@@ -403,10 +403,10 @@
     "system": "Ikuti sistem"
   },
   "QuickAdd": {
-    "title": "Tambah cepat",
+    "title": "Catat cepat",
     "description": "Ketik perintah singkat untuk mencatat atau membuka halaman.",
     "placeholder": "Coba: -25rb kopi · todo beli sayur besok · done olahraga",
-    "quickAdd": "Tambah cepat",
+    "quickAdd": "Catat cepat",
     "actions": "Tindakan",
     "habitsToday": "Kebiasaan hari ini",
     "goTo": "Buka halaman",
@@ -445,7 +445,16 @@
     "ai": "AI",
     "logWithAi": "Catat dengan AI: “{text}”",
     "previewMoodNote": "Set mood hari ini: {mood} · “{note}”",
-    "hintAi": "Perintah singkat (- / + / todo / done / mood / tidur / wish / prioritas) disimpan langsung. Kalimat biasa? Pilih “Catat dengan AI”."
+    "hintAi": "Perintah singkat (- / + / todo / done / mood / tidur / wish / prioritas) disimpan langsung. Kalimat biasa? Pilih “Catat dengan AI”.",
+    "save": "Simpan",
+    "examples": "Contoh, ketuk untuk memakai",
+    "exampleExpense": "-25rb kopi",
+    "exampleIncome": "+5jt gaji",
+    "exampleSleep": "tidur 23:30 06:15",
+    "shortcutTransaction": "Transaksi",
+    "shortcutTodo": "Tugas",
+    "sheetPlaceholder": "Catat apa saja",
+    "sheetHint": "Ketik uang, tugas, kebiasaan, mood, atau tidur dalam satu baris."
   },
   "Recap": {
     "pageTitle": "Rapor",

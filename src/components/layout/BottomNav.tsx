@@ -32,7 +32,7 @@ export function BottomNav() {
   const t = useTranslations("Navigation");
   const tQuick = useTranslations("QuickAdd");
   const pathname = usePathname();
-  const { openPalette } = useQuickAdd();
+  const { openQuickAdd } = useQuickAdd();
   // The page the menu was opened on, so any navigation closes it, including the browser's own back.
   const [menuPath, setMenuPath] = useState<string | null>(null);
 
@@ -53,7 +53,7 @@ export function BottomNav() {
         {tabs.slice(0, 2)}
         <button
           type="button"
-          onClick={() => openPalette()}
+          onClick={() => openQuickAdd()}
           aria-label={tQuick("title")}
           className="mx-auto -mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 ring-4 ring-background outline-none transition-transform focus-visible:ring-ring active:scale-95"
         >

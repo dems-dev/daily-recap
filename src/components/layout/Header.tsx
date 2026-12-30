@@ -16,7 +16,7 @@ export function Header({ date }: { date: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { setTheme } = useTheme();
-  const { openPalette } = useQuickAdd();
+  const { openQuickAdd } = useQuickAdd();
 
   const switchLocale = (newLocale: "id" | "en") => {
     router.replace(pathname, { locale: newLocale });
@@ -29,7 +29,7 @@ export function Header({ date }: { date: React.ReactNode }) {
       </span>
 
       <div className="flex flex-1 items-center justify-end gap-2">
-        <Button variant="outline" size="sm" className="gap-2 text-muted-foreground" onClick={() => openPalette()}>
+        <Button variant="outline" size="sm" className="gap-2 text-muted-foreground" onClick={() => openQuickAdd()}>
           <Zap className="h-4 w-4" />
           <span>{t("quickAdd")}</span>
           <kbd className="rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>

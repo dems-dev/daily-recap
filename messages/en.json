@@ -445,7 +445,16 @@
     "ai": "AI",
     "logWithAi": "Log with AI: “{text}”",
     "previewMoodNote": "Set today's mood: {mood} · “{note}”",
-    "hintAi": "Short commands (- / + / todo / done / mood / sleep / wish / priority) save directly. Plain sentences? Pick “Log with AI”."
+    "hintAi": "Short commands (- / + / todo / done / mood / sleep / wish / priority) save directly. Plain sentences? Pick “Log with AI”.",
+    "save": "Save",
+    "examples": "Examples, tap to use",
+    "exampleExpense": "-25k coffee",
+    "exampleIncome": "+500k freelance",
+    "exampleSleep": "sleep 23:30 06:15",
+    "shortcutTransaction": "Transaction",
+    "shortcutTodo": "Task",
+    "sheetPlaceholder": "Log anything",
+    "sheetHint": "Type money, a task, a habit, your mood or sleep on one line."
   },
   "Recap": {
     "pageTitle": "Report",
