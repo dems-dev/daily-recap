@@ -102,10 +102,10 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-background/60 backdrop-blur-md">
       <div className="flex h-16 items-center border-b border-border/50 px-6 gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-sm">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
           <Sparkles className="h-5 w-5" />
         </div>
-        <span className="font-bold text-lg tracking-tight text-gradient">Daily Recap</span>
+        <span className="font-bold text-lg tracking-tight">Daily Recap</span>
       </div>
       <nav className="flex-1 overflow-y-auto py-6 px-4">
         {VISIBLE_NAV.map((group) => (
@@ -144,7 +144,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="border-t border-border/50 p-4">
         <div className="flex items-center gap-3 mb-4 rounded-xl p-2 hover:bg-muted/50 transition-colors">
           <Avatar className="h-10 w-10 border border-border/50 shadow-sm">
-            <AvatarFallback className="bg-primary/10 text-primary">{session?.user?.name?.charAt(0) || "U"}</AvatarFallback>
+            <AvatarFallback className="bg-primary text-primary-foreground">{session?.user?.name?.charAt(0) || "U"}</AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-col">
             <span className="text-sm font-semibold truncate">{session?.user?.name}</span>

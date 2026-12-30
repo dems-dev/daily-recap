@@ -171,7 +171,6 @@ export function DashboardView({
   const { openPalette, openTransaction, openTodo } = useQuickAdd();
   const toggleTodo = useToggleTodo();
   const locale = useLocale();
-  const reduce = useReducedMotion();
 
   const recapPending = !data.mind.mood;
 
@@ -209,19 +208,9 @@ export function DashboardView({
       {/* Hero */}
       <FadeIn>
         <div className="hero-surface relative overflow-hidden rounded-3xl px-6 py-7 text-white shadow-xl sm:px-8 sm:py-8">
-          <motion.div
-            className="hero-blob pointer-events-none absolute -right-10 -top-20 size-52 rounded-full bg-white/20"
-            animate={reduce ? undefined : { x: [0, 18, 0], y: [0, 12, 0] }}
-            transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.div
-            className="hero-blob pointer-events-none absolute -bottom-24 left-10 size-52 rounded-full bg-fuchsia-400/25"
-            animate={reduce ? undefined : { x: [0, -16, 0], y: [0, -10, 0] }}
-            transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-          />
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-3">
-              <p className="text-sm font-medium text-white/70">
+              <p className="text-sm font-medium text-white/80">
                 {formatFullDate(data.today, dateLocale)}
               </p>
               <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
@@ -258,7 +247,7 @@ export function DashboardView({
                   <div className="font-heading text-3xl font-bold">
                     <CountUp value={percent} format={(n) => `${Math.round(n)}%`} />
                   </div>
-                  <div className="mx-auto max-w-[6rem] text-[11px] leading-tight text-white/70">
+                  <div className="mx-auto max-w-[6rem] text-[11px] leading-tight text-white/80">
                     {t("todayProgress")}
                   </div>
                 </div>
@@ -483,7 +472,7 @@ function HeroWeekBars({ week, locale }: { week: DashboardData["week"]; locale: L
               transition={{ delay: 0.35 + i * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             />
           </div>
-          <span className="text-[9px] uppercase text-white/55">
+          <span className="text-[9px] uppercase text-white/80">
             {format(dateKeyToLocalDate(d.date), "EEEEE", { locale })}
           </span>
         </div>

@@ -38,10 +38,10 @@ export default function WelcomePage() {
       {/* Header */}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
         <div className="flex items-center gap-2">
-          <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-sm">
+          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
             <Sparkles className="size-5" />
           </span>
-          <span className="font-heading text-lg font-bold text-gradient">Daily Recap</span>
+          <span className="font-heading text-lg font-bold">Daily Recap</span>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" nativeButton={false} render={<Link href="/login" />}>
@@ -56,8 +56,6 @@ export default function WelcomePage() {
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-5 pt-10 pb-16 sm:pt-16">
         <FadeIn className="relative overflow-hidden rounded-3xl hero-surface px-6 py-14 text-center text-white shadow-xl sm:px-10 sm:py-20">
-          <div className="hero-blob pointer-events-none absolute -right-16 -top-24 size-64 rounded-full bg-white/20" />
-          <div className="hero-blob pointer-events-none absolute -bottom-28 -left-10 size-64 rounded-full bg-fuchsia-400/25" />
           <div className="relative mx-auto max-w-2xl space-y-5">
             <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl">{t("tagline")}</h1>
             <p className="mx-auto max-w-xl text-base text-white/85 sm:text-lg">{t("subtitle")}</p>
@@ -66,7 +64,7 @@ export default function WelcomePage() {
                 size="lg"
                 onClick={tryDemo}
                 disabled={demoLoading}
-                className="gap-2 rounded-full bg-white px-6 text-primary hover:bg-white/90"
+                className="gap-2 rounded-full bg-white px-6 text-hero hover:bg-white/90"
               >
                 <Play className="size-4" /> {demoLoading ? "…" : t("tryDemo")}
               </Button>
@@ -80,7 +78,7 @@ export default function WelcomePage() {
                 {t("signUp")} <ArrowRight className="size-4" />
               </Button>
             </div>
-            <p className="text-xs text-white/70">{t("demoHint")}</p>
+            <p className="text-xs text-white/80">{t("demoHint")}</p>
           </div>
         </FadeIn>
       </section>
