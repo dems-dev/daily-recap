@@ -122,9 +122,11 @@ Setiap area punya level sendiri dengan rumus yang sama, dihitung dari XP area it
 
 ### 5.5 Ekspresi keuangan
 
-Dihitung saat dibaca, tidak disimpan. Data yang dipakai: semua `Budget` bulan berjalan (dijumlahkan) dan semua pengeluaran (`type = "expense"`) bulan berjalan, termasuk yang berulang karena itu tetap uang keluar.
+Dihitung saat dibaca, tidak disimpan. Data yang dipakai: semua `Budget` bulan berjalan (dijumlahkan) dan pengeluaran (`type = "expense"`) bulan berjalan **di kategori yang punya anggaran bulan itu**, termasuk yang berulang karena itu tetap uang keluar. Pengeluaran di kategori tanpa anggaran tidak dihitung, supaya pengguna yang hanya menganggarkan sebagian kategori tidak selalu melihat hewan sedih (keputusan Dhimas, 30 Desember 2026).
 
-- `used` = pengeluaran ÷ total anggaran
+Total ini, untuk ekspresi maupun bar anggaran di kartu maskot, selalu sama dengan total di tab Anggaran: keduanya memakai `loadBudgets` di `src/lib/budget-server.ts`.
+
+- `used` = pengeluaran di kategori beranggaran ÷ total anggaran
 - `pace` = `used` ÷ (tanggal hari ini ÷ jumlah hari di bulan ini)
 
 Diperiksa berurutan, aturan pertama yang cocok yang dipakai:
@@ -234,7 +236,8 @@ Setelah redesign mobile berjalan, komponen-komponen ini dipindah ke halaman "Har
 - Seed mengisi `mascotAnimal = "cat"` untuk akun demo, supaya pengunjung langsung melihat maskot tanpa harus memilih.
 - `createdAt` di seed sudah mengikuti hari catatannya, jadi aturan 48 jam terpenuhi. Dengan 90 hari data, akun demo akan berada di tahap Raja.
 - Seed menghapus baris `XpDay` akun demo dan mengosongkan `xpFrozenThrough` serta `mascotSeenStage`-nya. Tanpa itu, XP lama yang sudah terkunci tetap tersimpan walaupun datanya diganti. Cron reset demo nantinya harus melakukan hal yang sama.
-- Backfill XP untuk demo di production dijalankan lewat `scripts/backfill-xp.ts`.
+- Backfill XP untuk demo di production dijalankan lewat `scripts/backfill-xp.ts`, **sebelum** kode barunya dirilis (alasannya di bagian 12).
+- Seed tidak dijalankan di production, jadi `mascotAnimal = "cat"` untuk akun demo diisi lewat langkah rilis terpisah, hanya kalau masih null.
 - Data demo di production sudah basi, jadi ekspresi keuangannya kemungkinan Santai karena tidak ada anggaran bulan ini. Cron reset demo harian sudah ada di daftar pekerjaan terpisah.
 
 ## 11. Pengujian
@@ -250,10 +253,11 @@ Setelah redesign mobile berjalan, komponen-komponen ini dipindah ke halaman "Har
 Sama dengan prosedur PR #3:
 
 1. Pastikan integrasi Vercel ↔ GitHub jalan. Per 7 Desember, `main` belum menerima deploy apa pun sejak merge PR #3.
-2. Cek skema production (read-only), tunjukkan SQL dari `prisma migrate diff`, pastikan hanya `CREATE TABLE`, `ADD COLUMN` nullable, dan `CREATE INDEX`, lalu `prisma db push` dengan `DATABASE_URL_UNPOOLED` setelah disetujui.
-3. Merge, tunggu deploy Production Ready.
-4. `scripts/backfill-xp.ts` dry run ke production, cek host dan jumlahnya, lalu `--apply` setelah disetujui.
-5. Verifikasi halaman Level dan kartu maskot dengan akun demo, hanya membaca.
+2. Cek skema production (read-only), tunjukkan SQL dari `prisma migrate diff`, pastikan hanya `CREATE TABLE`, `ADD COLUMN` nullable, `CREATE INDEX`, dan satu `ADD CONSTRAINT` (foreign key `XpDay` ke `User`), tanpa `DROP`, lalu `prisma db push` dengan `DATABASE_URL_UNPOOLED` setelah disetujui.
+3. `scripts/backfill-xp.ts` dry run ke production, cek host dan jumlahnya, lalu `--apply` setelah disetujui. **Harus sebelum merge:** begitu kode baru jalan, membuka aplikasi mengunci hari sejak `User.createdAt`, dan backfill tidak bisa lagi mengisi riwayat sebelum tanggal itu. Akun demo punya riwayat seperti itu.
+4. Isi `mascotAnimal = "cat"` untuk akun demo, hanya kalau masih null, setelah disetujui.
+5. Merge, tunggu deploy Production Ready.
+6. Verifikasi halaman Level dan kartu maskot dengan akun demo, hanya membaca.
 
 ## 13. Keputusan yang diambil Claude (mohon dicek)
 

@@ -4,6 +4,11 @@ import { addDays, dateKeyToDate, dateToKey, dayBoundsInTz, todayKey, type DateKe
 
 // dashboard-server.ts is server-only; the shared streak is compared against it.
 vi.mock("server-only", () => ({}));
+// Lets the budgets route run for the test user, to compare against the Budgets tab.
+const session = vi.hoisted(() => ({ userId: "" }));
+vi.mock("@/lib/session", () => ({
+  getCurrentUser: async () => ({ id: session.userId, timezone: "Asia/Jakarta", currency: "IDR" }),
+}));
 
 // Same guard as workout-records.db.test.ts: only ever the local Postgres.
 loadEnvConfig(process.cwd(), true, { info: () => {}, error: () => {} });
@@ -58,6 +63,7 @@ describe.skipIf(!LOCAL_DB)("XpDay sync against local Postgres", () => {
       },
     });
     userId = user.id;
+    session.userId = user.id;
   });
 
   afterEach(async () => {
@@ -246,6 +252,45 @@ describe.skipIf(!LOCAL_DB)("XpDay sync against local Postgres", () => {
     expect(progress.areas.map((area) => [area.area, area.xp])).toEqual([
       ["finance", 15], ["habits", 0], ["productivity", 0], ["mind", 10], ["health", 0], ["learning", 0],
     ]);
+  });
+
+  it("anggaran dan ekspresi hanya menghitung kategori beranggaran, sama dengan tab Anggaran", async () => {
+    const [year, month] = T.split("-").map(Number);
+    const date = dateKeyToDate(T);
+    await prisma.budget.createMany({
+      data: [
+        { userId, category: "food", amount: 1000, year, month },
+        { userId, category: "transport", amount: 500, year, month },
+        // Another month's budget does not make its category count this month.
+        { userId, category: "shopping", amount: 9000, year: year - 1, month },
+      ],
+    });
+    const rule = await prisma.recurringTransaction.create({
+      data: { userId, type: "expense", amount: 4, category: "transport", frequency: "yearly", anchorDate: date, nextDate: dateKeyToDate(addDays(T, 365)) },
+    });
+    await prisma.finance.createMany({
+      data: [
+        { userId, type: "expense", amount: 10, category: "food", date },
+        { userId, type: "expense", amount: 4, category: "transport", date, recurringId: rule.id },
+        { userId, type: "income", amount: 700, category: "food", date },
+        // Rent and shopping have no budget; counting them would make the mascot sad.
+        { userId, type: "expense", amount: 5000, category: "bills", date },
+        { userId, type: "expense", amount: 800, category: "shopping", date },
+      ],
+    });
+
+    const { GET } = await import("@/app/api/finance/budgets/route");
+    const response = await GET(new Request("http://localhost/api/finance/budgets"));
+    const tab: { budgets: { amount: number; spent: number }[] } = await response.json();
+    const progress = await server.getProgress(userId);
+
+    expect(progress.budget).toEqual({ total: 1500, spent: 14 });
+    // The same sums BudgetTab shows as its total.
+    expect(progress.budget).toEqual({
+      total: tab.budgets.reduce((sum, budget) => sum + budget.amount, 0),
+      spent: tab.budgets.reduce((sum, budget) => sum + budget.spent, 0),
+    });
+    expect(progress.mood).toBe("happy");
   });
 
   it("streak yang ditampilkan sama dengan Dashboard, pengali tetap ketat", async () => {

@@ -256,7 +256,8 @@ git commit -m "feat(mascot): finance mood rules and mascot artwork"
 
 **Files:**
 - Modify: `prisma/schema.prisma` — model `XpDay` dan tiga kolom `User` persis seperti spec bagian 6
-- Create: `src/lib/xp-sync.ts`, `src/lib/xp-server.ts`, `src/lib/activity-server.ts`
+- Create: `src/lib/xp-sync.ts`, `src/lib/xp-server.ts`, `src/lib/activity-server.ts`, `src/lib/budget-server.ts`
+- Modify: `src/app/api/finance/budgets/route.ts` — perhitungan terpakai per kategori dipindah ke `budget-server.ts`
 - Modify: `src/lib/dashboard-server.ts` — query jendela 180 hari dan perhitungan streak dipindah ke `activity-server.ts`
 - Test: `src/lib/xp-sync.db.test.ts` (pola sama dengan `src/lib/workout-records.db.test.ts`: `loadEnvConfig`, `describe.skipIf(!LOCAL_DB)`, pengguna uji dibuat dan dihapus sendiri)
 
@@ -268,6 +269,8 @@ git commit -m "feat(mascot): finance mood rules and mascot artwork"
   - `earliestActivityDay(db, userId: string, timeZone: string): Promise<DateKey | null>` — tanggal paling awal di antara semua sumber XP.
 - Produces (`activity-server.ts`, memakai `@/lib/prisma`) — satu-satunya perhitungan streak yang **ditampilkan** (spec 5.2), dipakai Dashboard dan `getProgress`:
   - `loadActivityWindow(userId, timeZone, today)`, `currentStreak(window, timeZone, today): number`, `getCurrentStreak(userId, timeZone, today): Promise<number>`
+- Produces (`budget-server.ts`, memakai `@/lib/prisma`) — dipakai `GET /api/finance/budgets` dan `getProgress`, supaya totalnya selalu sama dengan tab Anggaran (spec 5.5):
+  - `loadBudgets(userId, monthKey): Promise<{ id; category; amount; spent }[]>`
 - Produces (`xp-server.ts`, memakai `@/lib/prisma`):
   - `type AreaProgress = { area: Area; xp: number; level: number; xpIntoLevel: number; xpForNextLevel: number }`
   - `type Progress = { totalXp: number; level: number; xpIntoLevel: number; xpForNextLevel: number; stage: Stage; mood: Mood; streak: number; animal: Animal | null; seenStage: number | null; activeDays: number; areas: AreaProgress[]; budget: { total: number; spent: number } | null }` — `areas` berisi 6 area dalam urutan `AREAS`, tanpa `general`; `activeDays` = jumlah tanggal berbeda di `XpDay`.
@@ -289,7 +292,7 @@ kalau start <= lastFrozen: set xpFrozenThrough = lastFrozen
 
 `streakEndingAt` di sini adalah **streak pengali** yang ketat (spec 5.2): hanya catatan yang lolos 48 jam dan bukan transaksi berulang, cukup 14 hari ke belakang. `Progress.streak` tidak diambil dari sini, tapi dari `getCurrentStreak`, supaya sama persis dengan Dashboard.
 
-`getProgress`: ambil `timezone`, `createdAt`, `mascotAnimal`, `mascotSeenStage` pengguna; `syncXpDays`; jumlahkan `XpDay` per area dengan `groupBy`; hitung level, tahap, ekspresi. Untuk ekspresi: jumlah `Budget` bulan berjalan, jumlah pengeluaran `type = "expense"` bulan berjalan (termasuk berulang), dan `loggedRecently` = ada `Finance` dengan `recurringId = null` dan `date` antara T−2 dan T. `budget` bernilai `null` kalau total anggaran 0.
+`getProgress`: ambil `timezone`, `createdAt`, `mascotAnimal`, `mascotSeenStage` pengguna; `syncXpDays`; jumlahkan `XpDay` per area dengan `groupBy`; hitung level, tahap, ekspresi. Untuk ekspresi: total anggaran dan pengeluaran dari `loadBudgets` (hanya kategori yang punya anggaran bulan itu, termasuk pengeluaran berulang; sama dengan tab Anggaran), dan `loggedRecently` = ada `Finance` dengan `recurringId = null` dan `date` antara T−2 dan T. `budget` bernilai `null` kalau total anggaran 0.
 
 - [ ] **Step 1: Ubah `prisma/schema.prisma`, lalu push ke DB lokal**
 
@@ -493,7 +496,7 @@ git commit -m "feat(mascot): mascot card, picker and evolution on the dashboard"
 
 Perilaku:
 - `/progress` (server component, pola sama dengan halaman Dashboard): total level dan bar XP dengan gambar maskot; daftar 6 area dengan level dan bar; pratinjau 5 tahap memakai ekspresi santai, tahap saat ini ditandai, tahap yang belum tercapai tampil sebagai siluet dengan teks `Mulai level {n}`. Tambahkan kunci `stagesTitle`, `areasTitle`, `lockedAt`.
-- `MascotMoodCard` di atas tab Finance: `useJson<Progress>("/api/progress")`; tidak tampil kalau `animal` null atau masih memuat; menampilkan maskot dengan ekspresi saat ini, kalimat ekspresi, dan bar anggaran terpakai kalau `budget` tidak null. Memakai `useInvalidate`, jadi ikut segar setelah transaksi ditambah.
+- `MascotMoodCard` di atas tab Finance: `useJson<Progress>("/api/progress")`; tidak tampil kalau `animal` null atau masih memuat; menampilkan maskot dengan ekspresi saat ini, kalimat ekspresi, dan bar anggaran terpakai dari `progress.budget` kalau tidak null (angkanya sama dengan total di tab Anggaran, jangan dihitung ulang). Memakai `useInvalidate`, jadi ikut segar setelah transaksi ditambah.
 - Sidebar: item `{ key: "progress", href: "/progress", icon: Trophy, ready: true }` di grup `overview` setelah `recap`, plus `Navigation.progress`.
 - Pengaturan: kartu `MascotSettings` dengan 4 hewan; memilih → `PATCH { animal }`; XP dan tahap tetap, tanpa animasi. Tambahkan kunci `changeAnimal`, `changeAnimalHint`.
 
@@ -538,7 +541,7 @@ Host database production: `ep-super-moon-b7zdaww7.c-13.us-east-1.aws.neon.tech`.
 
 - [ ] **Step 2:** Dhimas membuat branch `gladi-xp` dari branch default di Neon dan menaruh `DATABASE_URL` (pooled) serta `DATABASE_URL_UNPOOLED` (direct) branch itu di file `.env.gladi` di root project. Pastikan file itu diabaikan git (`git check-ignore .env.gladi` harus mencetak namanya). Kalau tidak diabaikan, berhenti.
 - [ ] **Step 3:** Dengan variabel dari `.env.gladi` (hanya untuk perintah ini, jangan salin ke `.env` mana pun): cetak host-nya. Host itu **tidak boleh** sama dengan host production di atas. Kalau sama, berhenti.
-- [ ] **Step 4:** Tunjukkan SQL dari `prisma migrate diff` terhadap branch. Isinya hanya boleh `CREATE TABLE`, `ADD COLUMN` nullable, dan `CREATE INDEX`. **Tunggu persetujuan**, baru `prisma db push` ke branch.
+- [ ] **Step 4:** Tunjukkan SQL dari `prisma migrate diff` terhadap branch. Isinya hanya boleh `CREATE TABLE`, `ADD COLUMN` nullable, `CREATE INDEX`, dan tepat satu `ADD CONSTRAINT`, yaitu foreign key `XpDay` ke `User`. `DROP` dalam bentuk apa pun dilarang: kalau ada, berhenti. **Tunggu persetujuan**, baru `prisma db push` ke branch.
 - [ ] **Step 5:** `scripts/backfill-xp.ts` ke branch: dry run, lalu `--apply`. Laporkan jumlah pengguna, total XP dan tahap per pengguna, dan berapa lama prosesnya.
 - [ ] **Step 6:** `npm run dev` dengan `DATABASE_URL` branch, buka `/id`, `/id/progress`, dan `/id/finance` dengan akun demo, lalu laporkan hasilnya. Setelah itu **berhenti dan tunggu persetujuan** untuk lanjut ke production.
 
@@ -546,7 +549,13 @@ Host database production: `ep-super-moon-b7zdaww7.c-13.us-east-1.aws.neon.tech`.
 
 - [ ] **Step 7:** Read-only: cek apakah tabel `XpDay` dan 3 kolom `User` sudah ada di database production. Pakai SQL mentah ke `information_schema`, cetak host-nya.
 - [ ] **Step 8:** Kalau belum ada: tunjukkan SQL dari `prisma migrate diff` terhadap production. Isinya harus sama dengan Step 4. **Tunggu persetujuan**, baru `prisma db push` dengan `DATABASE_URL_UNPOOLED` production.
-- [ ] **Step 9:** `gh pr merge --merge`, tunggu Vercel Production Ready untuk commit merge-nya.
-- [ ] **Step 10:** `scripts/backfill-xp.ts` tanpa `--apply` terhadap production. Cetak host dan jumlahnya. **Tunggu persetujuan**, baru `--apply`.
-- [ ] **Step 11:** Verifikasi `/id`, `/id/progress`, dan `/id/finance` di production dengan akun demo, hanya membaca.
-- [ ] **Step 12:** Hapus `.env.gladi`, lalu ingatkan Dhimas untuk menghapus branch `gladi-xp` di Neon.
+- [ ] **Step 9:** `scripts/backfill-xp.ts` tanpa `--apply` terhadap production. Cetak host dan jumlahnya. **Tunggu persetujuan**, baru `--apply`. Harus sebelum merge: begitu kode baru jalan, membuka aplikasi mengunci hari sejak `User.createdAt`, dan backfill tidak bisa lagi mengisi riwayat akun demo yang lebih tua. Preview Vercel memakai database production juga, jadi jangan login di Preview PR ini antara Step 8 dan selesainya backfill.
+- [ ] **Step 10:** Maskot akun demo. Read-only dulu: cetak host dan nilai `mascotAnimal` untuk `demo@dailyrecap.com`. Kalau sudah terisi, lewati langkah ini. Kalau null, tunjukkan perintah di bawah dan **tunggu persetujuan** sebelum menulis. Jumlah baris yang berubah harus tepat 1.
+
+  ```sql
+  UPDATE "User" SET "mascotAnimal" = 'cat' WHERE "email" = 'demo@dailyrecap.com' AND "mascotAnimal" IS NULL;
+  ```
+
+- [ ] **Step 11:** `gh pr merge --merge`, tunggu Vercel Production Ready untuk commit merge-nya.
+- [ ] **Step 12:** Verifikasi `/id`, `/id/progress`, dan `/id/finance` di production dengan akun demo, hanya membaca.
+- [ ] **Step 13:** Hapus `.env.gladi`, lalu ingatkan Dhimas untuk menghapus branch `gladi-xp` di Neon.
