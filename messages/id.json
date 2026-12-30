@@ -265,6 +265,9 @@
     "saved": "Tersimpan",
     "deleted": "Berhasil dihapus",
     "saveFailed": "Gagal menyimpan",
+    "errorTitle": "Ada yang tidak beres",
+    "errorDescription": "Halaman ini gagal dimuat. Tunggu sebentar, lalu coba lagi, ya.",
+    "tryAgain": "Coba lagi",
     "loadFailed": "Gagal memuat data.",
     "none": "Tidak ada",
     "more": "Lainnya",
@@ -1190,6 +1193,11 @@
       "yoga": "Yoga",
       "body-scan": "Pindai tubuh"
     }
+  },
+  "NotFound": {
+    "title": "Halaman tidak ditemukan",
+    "description": "Alamatnya mungkin salah ketik atau halamannya sudah dipindah.",
+    "back": "Kembali ke beranda"
   },
   "Landing": {
     "tagline": "Seluruh hidupmu, terangkum tiap hari.",

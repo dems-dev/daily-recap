@@ -117,7 +117,7 @@ export function AiLogDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="md:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="size-4" aria-hidden /> {t("title")}
@@ -141,7 +141,7 @@ export function AiLogDialog({
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">{t("review")}</p>
-            <ul className="max-h-[50vh] space-y-1.5 overflow-y-auto">
+            <ul className="space-y-1.5 md:max-h-[50vh] md:overflow-y-auto">
               {items.map((item, i) =>
                 editing === i ? (
                   <li key={i}>

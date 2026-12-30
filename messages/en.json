@@ -265,6 +265,9 @@
     "saved": "Saved",
     "deleted": "Deleted",
     "saveFailed": "Could not save",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "We could not load this page. Please try again in a moment.",
+    "tryAgain": "Try again",
     "loadFailed": "Could not load data.",
     "none": "None",
     "more": "More",
@@ -1190,6 +1193,11 @@
       "yoga": "Yoga",
       "body-scan": "Body scan"
     }
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The address may be mistyped, or the page has moved.",
+    "back": "Back to home"
   },
   "Landing": {
     "tagline": "Your whole life, recapped daily.",

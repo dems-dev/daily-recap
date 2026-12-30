@@ -81,7 +81,7 @@ export function TransactionsTab({
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-xl font-bold tabular-nums sm:text-2xl">{money(s.value)}</div>
+              <div className="text-lg font-bold tabular-nums min-[380px]:text-xl sm:text-2xl">{money(s.value)}</div>
             </CardContent>
           </Card>
         ))}

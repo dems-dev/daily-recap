@@ -55,7 +55,7 @@ export function MascotEvolution({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onDone()}>
-      <DialogContent showCloseButton={false} className="justify-items-center gap-5 p-6 text-center">
+      <DialogContent centered showCloseButton={false} className="justify-items-center gap-5 p-6 text-center">
         <div className="relative size-56">
           <motion.div
             key={current}

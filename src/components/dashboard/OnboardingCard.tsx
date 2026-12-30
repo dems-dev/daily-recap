@@ -51,7 +51,7 @@ export function OnboardingCard({ name }: { name?: string }) {
 
   return (
     <Card className="relative overflow-hidden">
-      <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-fuchsia-500" aria-hidden />
+      <span className="absolute inset-x-0 top-0 h-1 bg-primary" aria-hidden />
       <button
         type="button"
         onClick={dismiss}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "../globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
@@ -8,16 +8,10 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "@/components/ui/toast";
+import { PageTitle } from "@/components/layout/PageTitle";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 
-const inter = Inter({ subsets: ["latin"] });
-// Display font for headings - gives the UI a distinct personality while body text stays Inter.
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 
 export async function generateMetadata({
   params
@@ -27,8 +21,8 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Dashboard" });
 
+  // No `title` here: <PageTitle> renders it, and a second one would win or duplicate it.
   return {
-    title: `Daily Recap | ${t("title")}`,
     description: t("metaDescription"),
     applicationName: "Daily Recap",
     appleWebApp: { capable: true, title: "Daily Recap", statusBarStyle: "default" },
@@ -40,6 +34,8 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
@@ -65,10 +61,11 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <body className={`${inter.className} ${spaceGrotesk.variable} antialiased`}>
+    <html lang={locale} className={jakarta.variable} suppressHydrationWarning>
+      <body className="antialiased">
         <SessionProvider>
           <NextIntlClientProvider messages={messages}>
+            <PageTitle />
             <ThemeProvider
               attribute="class"
               defaultTheme="system"

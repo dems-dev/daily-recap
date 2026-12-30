@@ -17,7 +17,7 @@ export default function DashboardLayout({
   return (
     <DataVersionProvider>
       <QuickAddProvider>
-        <div className="app-shell flex h-screen overflow-hidden">
+        <div className="app-shell flex h-dvh overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col">
             <Header
@@ -27,8 +27,9 @@ export default function DashboardLayout({
                 </Suspense>
               }
             />
-            {/* pb-24 on mobile clears the fixed BottomNav */}
-            <main className="flex-1 overflow-y-auto p-4 pb-24 md:p-6 md:pb-6 lg:p-8">
+            {/* The bottom padding on mobile clears the fixed BottomNav. `relative` keeps the
+                absolutely positioned sr-only chart tables inside this scroll container. */}
+            <main className="relative flex-1 overflow-y-auto p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-6 lg:p-8">
               <PageTransition>{children}</PageTransition>
             </main>
           </div>
