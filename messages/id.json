@@ -1191,6 +1191,11 @@
       "body-scan": "Pindai tubuh"
     }
   },
+  "NotFound": {
+    "title": "Halaman tidak ditemukan",
+    "description": "Alamatnya mungkin salah ketik atau halamannya sudah dipindah.",
+    "back": "Kembali ke beranda"
+  },
   "Landing": {
     "tagline": "Seluruh hidupmu, terangkum tiap hari.",
     "subtitle": "Keuangan, kebiasaan, kesehatan, mood, belajar, dan tujuan - satu aplikasi privat yang mengubah catatan tersebar jadi insight nyata.",

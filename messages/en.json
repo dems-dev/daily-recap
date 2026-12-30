@@ -1191,6 +1191,11 @@
       "body-scan": "Body scan"
     }
   },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The address may be mistyped, or the page has moved.",
+    "back": "Back to home"
+  },
   "Landing": {
     "tagline": "Your whole life, recapped daily.",
     "subtitle": "Money, habits, health, mood, learning and goals - one private app that turns scattered logging into real insight.",
