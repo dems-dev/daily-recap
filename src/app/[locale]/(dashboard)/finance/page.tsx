@@ -55,7 +55,7 @@ export default function FinancePage() {
       <MascotMoodCard money={money} />
 
       <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
-        <TabsList className="max-w-full justify-start overflow-x-auto">
+        <TabsList className="max-w-full justify-start overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsTrigger value="transactions">{t("transactions")}</TabsTrigger>
           <TabsTrigger value="budget">{t("budget")}</TabsTrigger>
           <TabsTrigger value="savings">{t("savingsGoals")}</TabsTrigger>
