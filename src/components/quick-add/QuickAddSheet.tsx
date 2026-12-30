@@ -6,6 +6,7 @@ import { BookHeart, CheckSquare, CircleCheck, ListTodo, Sparkles, Wallet, type L
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useCloseWatcher } from "@/hooks/use-close-watcher";
 import { useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { useQuickAddInput, type QuickAddViewProps } from "./use-quick-add-input";
@@ -57,6 +58,7 @@ export default function QuickAddSheet({
     onOpenChange(false);
   };
 
+  useCloseWatcher(open, close);
 
   const examples = [
     { label: t("exampleExpense") },

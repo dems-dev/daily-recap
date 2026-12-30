@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { LanguagePicker, ThemePicker } from "@/components/layout/PreferencePickers";
 import { navLabelKey, VISIBLE_NAV } from "@/components/layout/Sidebar";
+import { useCloseWatcher } from "@/hooks/use-close-watcher";
 import { useMe } from "@/hooks/use-me";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ export function MenuSheet({
   const t = useTranslations("Navigation");
   const { data: session } = useSession();
   const { data: me } = useMe(open);
+  useCloseWatcher(open, () => onOpenChange(false));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
