@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useInvalidate, useJson } from "@/hooks/use-json";
 import { MonthSwitcher, useMoney } from "@/components/finance/shared";
 import { PageHeader } from "@/components/common";
+import { MascotMoodCard } from "@/components/mascot/MascotMoodCard";
 import { TransactionDialog, type Transaction } from "@/components/finance/TransactionDialog";
 import { TransactionsTab, type FinanceMonth } from "@/components/finance/TransactionsTab";
 import { BudgetTab } from "@/components/finance/BudgetTab";
@@ -50,6 +51,8 @@ export default function FinancePage() {
       </PageHeader>
 
       {error && <p className="text-sm text-destructive">{t("loadFailed")}</p>}
+
+      <MascotMoodCard money={money} />
 
       <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
         <TabsList className="max-w-full overflow-x-auto">

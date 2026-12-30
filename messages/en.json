@@ -103,7 +103,8 @@
     "recap": "Recap",
     "openMenu": "Open menu",
     "assistant": "AI Assistant",
-    "more": "More"
+    "more": "More",
+    "progress": "Level"
   },
   "Auth": {
     "login": "Login",
@@ -1265,13 +1266,23 @@
     },
     "alt": "{animal} at the {stage} stage, feeling {mood}",
     "altEgg": "{animal} at the {stage} stage",
-    "eggHint": "Log something today to help the egg hatch.",
+    "eggHint": "Keep logging to help the egg hatch.",
     "pickTitle": "Pick your daily companion",
     "pickSubtitle": "It grows with what you log and reacts to your budget. You can change it any time in Settings.",
     "hatchTitle": "Your {animal} hatched!",
     "fastForward": "Your {animal} grew straight into a {stage} thanks to {days} days of logging.",
     "evolveTitle": "Your {animal} reached a new stage!",
     "stageReached": "It is now at the {stage} stage.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "pageTitle": "Level",
+    "totalXp": "{xp} XP in total",
+    "areasTitle": "Level by area",
+    "stagesTitle": "Growth stages",
+    "lockedAt": "From level {level}",
+    "currentStage": "Current stage",
+    "reached": "Reached",
+    "budgetThisMonth": "This month's budget",
+    "changeAnimal": "Companion animal",
+    "changeAnimalHint": "Change it any time. Your XP and stage stay the same."
   }
 }

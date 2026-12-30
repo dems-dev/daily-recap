@@ -23,6 +23,7 @@ import {
   Lightbulb,
   LineChart,
   Settings,
+  Trophy,
   LogOut,
   type LucideIcon,
 } from "lucide-react";
@@ -42,6 +43,7 @@ const NAV: NavGroup[] = [
     items: [
       { key: "dashboard", href: "/", icon: LayoutDashboard, ready: true },
       { key: "recap", href: "/recap", icon: CalendarCheck, ready: true },
+      { key: "progress", href: "/progress", icon: Trophy, ready: true },
     ],
   },
   { key: "finance", items: [{ key: "finance", href: "/finance", icon: Wallet, ready: true }] },
