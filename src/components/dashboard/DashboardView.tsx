@@ -40,6 +40,8 @@ import { formatDuration } from "@/lib/sleep";
 import { dateKeyToLocalDate } from "@/lib/date";
 import { WeeklyPriorities } from "@/components/plans/WeeklyPriorities";
 import { MoodIcon } from "@/components/common";
+import { MascotCard } from "@/components/mascot/MascotCard";
+import type { Progress } from "@/lib/xp-server";
 
 type Activity = {
   id: string;
@@ -148,7 +150,15 @@ function pct(parts: number[]) {
   return parts.length ? Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 100) : 0;
 }
 
-export function DashboardView({ data, firstName }: { data: DashboardData; firstName: string }) {
+export function DashboardView({
+  data,
+  progress,
+  firstName,
+}: {
+  data: DashboardData;
+  progress: Progress;
+  firstName: string;
+}) {
   const t = useTranslations("Dashboard");
   const tJournal = useTranslations("Journal");
   const money = useMoney(data.currency);
@@ -198,6 +208,10 @@ export function DashboardView({ data, firstName }: { data: DashboardData; firstN
 
   return (
     <div className="space-y-8">
+      <FadeIn>
+        <MascotCard progress={progress} />
+      </FadeIn>
+
       {/* Hero */}
       <FadeIn>
         <div className="hero-surface relative overflow-hidden rounded-3xl px-6 py-7 text-white shadow-xl sm:px-8 sm:py-8">
