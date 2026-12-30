@@ -599,6 +599,8 @@
     "exportCsv": "Export transactions (CSV)",
     "deleteAccount": "Delete account",
     "deleteAccountDescription": "Your account and all data (money, tasks, habits, journal) are permanently deleted. Export first if you want a copy.",
+    "demoPasswordLocked": "The demo account is shared, so its password cannot be changed.",
+    "demoDeleteLocked": "The demo account is shared, so it cannot be deleted. Its data is reset every night.",
     "deleteConfirmTitle": "Permanently delete your account?",
     "deleteConfirmDescription": "All data for {email} will be deleted and can't be recovered. Enter your password to continue.",
     "deleteForever": "Delete forever",

@@ -44,6 +44,8 @@ npm run dev
 ```
 
 Sign in with **demo@dailyrecap.com / demo1234**. The seed is deterministic and only resets the demo user.
+In production `/api/cron/demo` runs the same reset every night at 03:00 WIB, and the demo account cannot change its
+password or be deleted.
 
 The schema is Postgres-only, so local development uses the Postgres from `docker-compose.yml`
 rather than SQLite. `.env` already points at it:
@@ -71,7 +73,7 @@ pointing at the same database.
 | `AUTH_SECRET` | yes | `npx auth secret` |
 | `AUTH_TRUST_HOST` | self-hosting | `true` when running `next start` yourself; not needed on Vercel |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | for reminders | `npx web-push generate-vapid-keys`; subject is `mailto:you@…` |
-| `CRON_SECRET` | for reminders | Random string; Vercel Cron sends it as a Bearer token |
+| `CRON_SECRET` | for reminders and the demo reset | Random string; Vercel Cron sends it as a Bearer token |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | optional | Enables the AI features (Google Gemini); get a key at https://aistudio.google.com/apikey |
 | `AI_FAST_MODEL` / `AI_SMART_MODEL` | optional | Gemini model ids; both default to `gemini-flash-lite-latest` |
 

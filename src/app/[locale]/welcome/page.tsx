@@ -7,6 +7,7 @@ import { Sparkles, Wallet, Target, HeartPulse, BookHeart, Timer, ArrowRight, Pla
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/routing";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demo";
 import { FadeIn, Stagger, StaggerItem } from "@/components/ui/motion";
 
 type FeatureKey = "finance" | "productivity" | "health" | "mind" | "focus" | "insights";
@@ -26,7 +27,7 @@ export default function WelcomePage() {
   const tryDemo = async () => {
     setDemoLoading(true);
     try {
-      await signIn("credentials", { email: "demo@dailyrecap.com", password: "demo1234", redirectTo: "/" });
+      await signIn("credentials", { email: DEMO_EMAIL, password: DEMO_PASSWORD, redirectTo: "/" });
     } catch {
       setDemoLoading(false);
     }

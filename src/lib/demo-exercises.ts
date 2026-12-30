@@ -6,8 +6,8 @@
  * Deliberately additive: a workout that already has exercises is left alone, so
  * running this twice changes nothing.
  */
-import type { PrismaClient } from '@prisma/client'
-import { prepareExercises, type ExerciseInput } from '../src/lib/exercises'
+import type { Prisma } from '@prisma/client'
+import { prepareExercises, type ExerciseInput } from '@/lib/exercises'
 
 type DemoWorkout = { id: string; name: string; date: Date }
 
@@ -65,11 +65,11 @@ export function demoExercisesFor(workout: DemoWorkout, weekIndex: number): Exerc
  * never rewrites a workout that already has exercises.
  */
 export async function addDemoExercises(
-  prisma: PrismaClient,
+  db: Prisma.TransactionClient,
   userId: string,
   options: { dryRun?: boolean } = {}
 ) {
-  const workouts = await prisma.workout.findMany({
+  const workouts = await db.workout.findMany({
     where: { userId },
     orderBy: { date: 'asc' },
     select: { id: true, name: true, date: true, _count: { select: { exercises: true } } },
@@ -101,7 +101,7 @@ export async function addDemoExercises(
       bestReps: exercise.bestReps,
     }))
 
-    if (!options.dryRun) await prisma.exercise.createMany({ data: rows })
+    if (!options.dryRun) await db.exercise.createMany({ data: rows })
     touched += 1
     created += rows.length
   }

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
-import { notFound, readJson, serverError, unauthorized, validationError } from "@/lib/api";
+import { demoForbidden, notFound, readJson, serverError, unauthorized, validationError } from "@/lib/api";
 import bcrypt from "bcryptjs";
+import { isDemoEmail } from "@/lib/demo";
 import { deleteAccountSchema, settingsSchema } from "@/lib/settings";
 import { rateLimit } from "@/lib/rate-limit";
 import { todayKey } from "@/lib/date";
@@ -75,6 +76,7 @@ export async function DELETE(req: Request) {
   try {
     const current = await getCurrentUser();
     if (!current) return unauthorized();
+    if (isDemoEmail(current.email)) return demoForbidden();
     if (!(await rateLimit(`delete-account:${current.id}`, 5, 15 * 60 * 1000)).ok) {
       return NextResponse.json({ message: "Too many attempts", code: "rate_limited" }, { status: 429 });
     }

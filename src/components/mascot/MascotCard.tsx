@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Flame } from "lucide-react";
 import { useFailureToast } from "@/components/common";
@@ -11,9 +11,12 @@ import { XpBar } from "@/components/mascot/XpBar";
 import { Card, CardContent } from "@/components/ui/card";
 import { sendJson } from "@/hooks/use-json";
 import { useRouter } from "@/i18n/routing";
+import { readDemoSeenStage, writeDemoSeenStage } from "@/lib/demo-seen-stage";
 import type { Animal } from "@/lib/mascot";
 import { stageIndex, STAGES } from "@/lib/xp-rules";
 import type { Progress } from "@/lib/xp-server";
+
+const neverChanges = () => () => {};
 
 /** The mascot with its level. Shows the picker first, and each new stage once. */
 export function MascotCard({ progress }: { progress: Progress }) {
@@ -27,7 +30,9 @@ export function MascotCard({ progress }: { progress: Progress }) {
 
   const { stage, mood, level, xpIntoLevel, xpForNextLevel, streak } = progress;
   const animal = progress.animal ?? picked;
-  const seenStage = Math.max(progress.seenStage ?? -1, seen);
+  // The server cannot see the tab's storage, so it renders as if all was shown.
+  const demoSeen = useSyncExternalStore(neverChanges, readDemoSeenStage, () => STAGES.length);
+  const seenStage = Math.max(progress.isDemo ? demoSeen : (progress.seenStage ?? -1), seen);
 
   const pick = async (choice: Animal) => {
     setBusy(true);
@@ -44,6 +49,7 @@ export function MascotCard({ progress }: { progress: Progress }) {
 
   const markSeen = async () => {
     setSeen(stageIndex(stage));
+    if (progress.isDemo) return writeDemoSeenStage(stageIndex(stage));
     try {
       await sendJson("/api/progress", "PATCH", { seenStage: stageIndex(stage) });
       router.refresh();

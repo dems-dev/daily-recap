@@ -11,9 +11,8 @@
  * check the host it prints before passing --apply.
  */
 import { PrismaClient } from "@prisma/client";
-import { addDemoExercises } from "../prisma/demo-exercises";
-
-const DEMO_EMAIL = "demo@dailyrecap.com";
+import { DEMO_EMAIL } from "../src/lib/demo";
+import { addDemoExercises } from "../src/lib/demo-exercises";
 
 async function main() {
   const apply = process.argv.includes("--apply");
