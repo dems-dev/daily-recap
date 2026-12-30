@@ -1,25 +1,17 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { serverError, unauthorized } from "@/lib/api";
+import { isCronRequest } from "@/lib/cron";
 import { dateKeyToDate, resolveTimezone, todayKey } from "@/lib/date";
 import { pushConfigured, sendPushToUser } from "@/lib/push";
 import { shouldRemind } from "@/lib/reminders";
 
-function authorized(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  const given = Buffer.from(req.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
 /**
- * Evening reminder. Called by Vercel Cron (see vercel.ts) with
+ * Evening reminder. Called by Vercel Cron (see vercel.json) with
  * "Authorization: Bearer $CRON_SECRET".
  */
 export async function GET(req: Request) {
-  if (!authorized(req)) return unauthorized();
+  if (!isCronRequest(req)) return unauthorized();
   if (!pushConfigured()) return NextResponse.json({ skipped: "push not configured" });
 
   try {
