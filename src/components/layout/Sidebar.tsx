@@ -167,7 +167,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 export function Sidebar() {
   // Desktop only. On mobile, navigation lives in <BottomNav> (with a "More" sheet).
   return (
-    <div className="hidden md:flex h-screen w-[280px] flex-col border-r border-border/50 bg-background/40 backdrop-blur-xl">
+    <div className="hidden md:flex h-full w-[280px] flex-col border-r border-border/50 bg-background/40 backdrop-blur-xl">
       <SidebarContent />
     </div>
   );
