@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   BookHeart,
@@ -20,11 +19,8 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useFailureToast } from "@/components/common";
-import type { HabitsResponse } from "@/components/habits/habit-types";
-import { useInvalidate, useJson } from "@/hooks/use-json";
 import { useRouter } from "@/i18n/routing";
-import { parseQuickAdd, type QuickAdd } from "@/lib/quick-add";
-import { useQuickAddActions } from "./use-quick-add-actions";
+import { useQuickAddInput, type QuickAddViewProps } from "./use-quick-add-input";
 
 const PAGES = [
   { key: "dashboard", href: "/", icon: LayoutDashboard },
@@ -54,83 +50,60 @@ export default function CommandPalette({
   onAddTransaction,
   onAddTodo,
   onAiText,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  input: string;
-  onInputChange: (value: string) => void;
-  today: string | null;
-  currency: string | undefined;
-  aiEnabled: boolean;
-  onAddTransaction: () => void;
-  onAddTodo: () => void;
-  onAiText: (text: string) => void;
-}) {
+}: QuickAddViewProps) {
   const t = useTranslations("QuickAdd");
   const tNav = useTranslations("Navigation");
   const router = useRouter();
-  const invalidate = useInvalidate();
   const onFail = useFailureToast();
-
-  const [busy, setBusy] = useState(false);
-
-  const { data: habits } = useJson<HabitsResponse>(open ? "/api/habits" : null);
-  const { describe, execute } = useQuickAddActions({ today, habits: habits?.habits ?? [], currency });
-
-  const parsed = today ? parseQuickAdd(input, today) : null;
-  const canUseAi = aiEnabled && !parsed && input.trim().length >= 3;
-
-  const run = async (q: QuickAdd) => {
-    setBusy(true);
-    try {
-      toast.add({ title: await execute(q), type: "success" });
+  const { preview, busy, save, aiText, pendingHabits } = useQuickAddInput({
+    open,
+    input,
+    onInputChange,
+    today,
+    currency,
+    aiEnabled,
+    onSaved: (title) => {
+      toast.add({ title, type: "success" });
       onOpenChange(false);
-      onInputChange("");
-      invalidate();
-    } catch (err) {
-      onFail(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+    },
+    onFailed: onFail,
+  });
 
   const go = (href: string) => {
     onOpenChange(false);
     router.push(href);
   };
 
-  const pendingHabits = (habits?.habits ?? []).filter((h) => today && !h.days[today]);
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent centered className="top-[20%] translate-y-0 overflow-hidden p-0 sm:max-w-lg" showCloseButton={false}>
         <DialogTitle className="sr-only">{t("title")}</DialogTitle>
         <DialogDescription className="sr-only">{t("description")}</DialogDescription>
-        <Command shouldFilter={!parsed} loop>
+        <Command shouldFilter={!preview} loop>
           <CommandInput value={input} onValueChange={onInputChange} placeholder={t("placeholder")} disabled={busy} />
           <CommandList className="max-h-[min(60vh,24rem)]">
-            {parsed ? (
+            {preview ? (
               <CommandGroup heading={t("quickAdd")}>
-                <CommandItem value={`quick ${input}`} onSelect={() => run(parsed)} disabled={busy}>
+                <CommandItem value={`quick ${input}`} onSelect={() => save()} disabled={busy}>
                   <Zap />
-                  <span className="truncate">{describe(parsed)}</span>
+                  <span className="truncate">{preview}</span>
                 </CommandItem>
               </CommandGroup>
             ) : (
               <>
-                {canUseAi && (
+                {aiText && (
                   <CommandGroup heading={t("ai")}>
                     <CommandItem
                       forceMount
                       value={`ai ${input}`}
                       onSelect={() => {
                         onOpenChange(false);
-                        onAiText(input.trim());
+                        onAiText(aiText);
                         onInputChange("");
                       }}
                     >
                       <Sparkles />
-                      <span className="truncate">{t("logWithAi", { text: input.trim() })}</span>
+                      <span className="truncate">{t("logWithAi", { text: aiText })}</span>
                     </CommandItem>
                   </CommandGroup>
                 )}
@@ -152,7 +125,7 @@ export default function CommandPalette({
                 {pendingHabits.length > 0 && (
                   <CommandGroup heading={t("habitsToday")}>
                     {pendingHabits.map((h) => (
-                      <CommandItem key={h.id} value={`habit ${h.name}`} onSelect={() => run({ kind: "habit", query: h.name })}>
+                      <CommandItem key={h.id} value={`habit ${h.name}`} onSelect={() => save({ kind: "habit", query: h.name })}>
                         <span aria-hidden>{h.icon ?? "•"}</span> {t("checkHabit", { name: h.name })}
                       </CommandItem>
                     ))}

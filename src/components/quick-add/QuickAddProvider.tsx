@@ -110,15 +110,9 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
           today={today}
           currency={me?.currency}
           aiEnabled={!!me?.aiEnabled}
-          onAddTransaction={() => {
-            setTransactionUsed(true);
-            setTransactionOpen(true);
-          }}
-          onAddTodo={() => {
-            setTodoUsed(true);
-            setTodoOpen(true);
-          }}
-          onAiText={setAiText}
+          onAddTransaction={value.openTransaction}
+          onAddTodo={value.openTodo}
+          onAiText={value.openAiLog}
         />
       )}
 
