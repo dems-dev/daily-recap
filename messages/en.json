@@ -516,7 +516,7 @@
       "habitsDown": "Habits kept went down {points} percentage points.",
       "habitsRate": "You kept {pct}% of your habits.",
       "todosDone": "{count, plural, one {# task} other {# tasks}} done (previous period: {prev}).",
-      "moodAvg": "Average mood {avg} across {days} logged days (of {total}).",
+      "moodAvg": "Average mood {avg, number} across {days} logged days (of {total}).",
       "noMood": "No mood logged yet - fill in the daily recap so patterns can show.",
       "prioritiesDone": "{done} of {total} priorities done this week.",
       "prioritiesAllDone": "All {total} priorities done this week!",
@@ -547,13 +547,13 @@
     "insights": {
       "spendMoreOnBadDays": "On low-mood days you spend {pct}% more on average ({bad}/day vs {good}/day on good days).",
       "spendLessOnBadDays": "Interestingly, on low-mood days you spend {pct}% less ({bad} vs {good} per day).",
-      "betterMoodWithHabits": "Your mood is {delta} points higher on days you keep most of your habits ({high} vs {low}).",
-      "mostProductiveDay": "Your most productive day is {weekday}: {avg} tasks done on average.",
+      "betterMoodWithHabits": "Your mood is {delta, number} points higher on days you keep most of your habits ({high, number} vs {low, number}).",
+      "mostProductiveDay": "Your most productive day is {weekday}: {avg, number} tasks done on average.",
       "biggestSpendingDay": "You usually spend the most on {weekday} - {pct}% above average ({avg}).",
-      "weekendMood": "Your weekend mood is {delta} points {direction, select, higher {higher} other {lower}} than on weekdays.",
+      "weekendMood": "Your weekend mood is {delta, number} points {direction, select, higher {higher} other {lower}} than on weekdays.",
       "journalConsistency": "You filled in the recap on {logged} of the last {days} days.",
-      "betterMoodAfterSleep": "After 7+ hours of sleep your mood is {delta} points higher on average ({good} vs {short} after < 6 hours).",
-      "moreTasksAfterSleep": "On workdays after enough sleep you finish {pct}% more tasks ({good} vs {short} a day)."
+      "betterMoodAfterSleep": "After 7+ hours of sleep your mood is {delta, number} points higher on average ({good, number} vs {short, number} after < 6 hours).",
+      "moreTasksAfterSleep": "On workdays after enough sleep you finish {pct}% more tasks ({good, number} vs {short, number} a day)."
     },
     "moodTrend": "Mood trend",
     "moodTrendDesc": "7-day moving average.",
