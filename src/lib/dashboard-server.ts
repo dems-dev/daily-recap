@@ -64,7 +64,8 @@ export async function buildDashboard(user: CurrentUser) {
     }),
     prisma.finance.findMany({
       where: { userId },
-      orderBy: { createdAt: "desc" },
+      // Recurring transactions are written in one go; the latest date breaks the tie.
+      orderBy: [{ createdAt: "desc" }, { date: "desc" }],
       take: 5,
       select: { id: true, type: true, category: true, description: true, amount: true, date: true, createdAt: true },
     }),

@@ -1,16 +1,13 @@
 "use client";
 
+import { useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { motion, useReducedMotion } from "framer-motion";
-import { format, formatDistanceToNow, type Locale } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import {
   Activity as ActivityIcon,
-  ArrowRight,
   BookHeart,
   CheckSquare,
-  Flame,
-  ListChecks,
   ListTodo,
   Moon,
   Plus,
@@ -22,26 +19,29 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
-import { ProgressRing } from "@/components/ui/progress-ring";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Sparkline } from "@/components/ui/sparkline";
 import { FadeIn, Stagger, StaggerItem } from "@/components/ui/motion";
 import type { WeekDay } from "@/components/dashboard/WeeklyActivityChart";
+import { GreetingCard } from "@/components/dashboard/GreetingCard";
 import { OnboardingCard } from "@/components/dashboard/OnboardingCard";
-import { Link } from "@/i18n/routing";
-import { useDateLocale } from "@/components/common";
+import { RecentMoney, type RecentTransaction } from "@/components/dashboard/RecentMoney";
+import { SummaryStrip } from "@/components/dashboard/SummaryStrip";
+import { TodayHabits, type TodayHabit } from "@/components/dashboard/TodayHabits";
+import { TodayInsights } from "@/components/dashboard/TodayInsights";
+import { TodayTasks } from "@/components/dashboard/TodayTasks";
+import { Link, useRouter } from "@/i18n/routing";
+import { MoodIcon, useDateLocale } from "@/components/common";
 import { useCategoryLabel, useMoney } from "@/components/finance/shared";
+import { habitKey, useToggleHabit } from "@/components/habits/use-toggle-habit";
+import { WeeklyPriorities } from "@/components/plans/WeeklyPriorities";
 import { useQuickAdd } from "@/components/quick-add/QuickAddProvider";
-import { TodoItem } from "@/components/todos/TodoItem";
-import { useToggleTodo } from "@/components/todos/use-toggle-todo";
+import { useTodoToggles } from "@/components/todos/use-toggle-todo";
+import { useDataVersion } from "@/hooks/use-json";
 import { type Mood } from "@/lib/journal";
 import type { TodoDTO } from "@/lib/todos";
 import { formatDuration } from "@/lib/sleep";
-import { dateKeyToLocalDate } from "@/lib/date";
-import { WeeklyPriorities } from "@/components/plans/WeeklyPriorities";
-import { MoodIcon } from "@/components/common";
-import { MascotCard } from "@/components/mascot/MascotCard";
-import { formatFullDate, type TimeOfDay } from "@/lib/user-clock";
+import type { dayAction, TimeOfDay } from "@/lib/user-clock";
 import type { Progress } from "@/lib/xp-server";
 
 type Activity = {
@@ -56,14 +56,15 @@ type DashboardData = {
   today: string;
   currency: string;
   finance: { income: number; expense: number; balance: number; expenseToday: number };
-  habits: { total: number; doneToday: number };
+  habits: { total: number; doneToday: number; list: TodayHabit[] };
   mind: { mood: Mood | null; hasReflection: boolean };
   productivity: { todosTotal: number; todosCompleted: number };
   sleep: { duration: number; quality: number } | null;
   focus: { todayMinutes: number };
   streak: number;
   week: (WeekDay & { expense: number; habitsRatio: number; tasks: number; mood: number; sleepMin: number; focusMin: number })[];
-  todayTodos: TodoDTO[];
+  tasks: TodoDTO[];
+  recentTransactions: RecentTransaction[];
   recentActivities: Activity[];
 };
 
@@ -137,31 +138,26 @@ function StatCard({
   );
 }
 
-function HeroChip({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/20 backdrop-blur-sm ${className ?? ""}`}
-    >
-      {children}
-    </span>
-  );
-}
-
-function pct(parts: number[]) {
-  return parts.length ? Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 100) : 0;
-}
+/**
+ * The data version each server render was first shown at. The page's data comes with
+ * that render, so a change made since, here or on a page the user comes back from,
+ * asks for a new one.
+ */
+const renderedAt = new WeakMap<DashboardData, number>();
 
 export function DashboardView({
   data,
   progress,
   firstName,
   timeOfDay,
+  action,
 }: {
   data: DashboardData;
   progress: Progress;
   firstName: string;
   /** In the user's timezone, decided on the server like the rest of `data`. */
   timeOfDay: TimeOfDay;
+  action: ReturnType<typeof dayAction>;
 }) {
   const t = useTranslations("Dashboard");
   const tJournal = useTranslations("Journal");
@@ -169,27 +165,27 @@ export function DashboardView({
   const categoryLabel = useCategoryLabel();
   const dateLocale = useDateLocale();
   const { openQuickAdd, openTransaction, openTodo } = useQuickAdd();
-  const toggleTodo = useToggleTodo();
   const locale = useLocale();
 
-  const recapPending = !data.mind.mood;
+  const router = useRouter();
+  const version = useDataVersion();
+  useEffect(() => {
+    const seen = renderedAt.get(data);
+    renderedAt.set(data, version);
+    if (seen !== undefined && seen !== version) router.refresh();
+  }, [data, version, router]);
 
-  // Today's completion: average of the signals the user actually has in play.
-  const parts: number[] = [];
-  if (data.habits.total > 0) parts.push(data.habits.doneToday / data.habits.total);
-  const hasTasks = data.productivity.todosTotal > 0;
-  if (hasTasks) parts.push(data.productivity.todosCompleted / data.productivity.todosTotal);
-  parts.push(data.mind.mood ? 1 : 0);
-  parts.push(data.sleep ? 1 : 0);
-  const percent = pct(parts);
+  const tasksOnServer = useMemo(() => Object.fromEntries(data.tasks.map((todo) => [todo.id, todo.isCompleted])), [data]);
+  const habitsOnServer = useMemo(
+    () => Object.fromEntries(data.habits.list.map((h) => [habitKey(h.id, data.today), h.done])),
+    [data]
+  );
+  const { toggle: toggleTodo, isDone: isTodoDone } = useTodoToggles(tasksOnServer);
+  const { toggle: toggleHabit, isDone: isHabitDone } = useToggleHabit(habitsOnServer);
+  const tasksDone = data.tasks.filter((todo) => isTodoDone(todo.id)).length;
+  const habitsDone = data.habits.list.filter((h) => isHabitDone(h.id, data.today)).length;
 
-  // What percent they'd hit by clearing today's remaining tasks (powers the nudge).
-  const partsIfTasksDone = parts.slice();
-  if (hasTasks) partsIfTasksDone[data.habits.total > 0 ? 1 : 0] = 1;
-  const potentialPercent = pct(partsIfTasksDone);
-  const tasksLeft = data.productivity.todosTotal - data.productivity.todosCompleted;
-
-  const week = data.week ?? [];
+  const week = data.week;
 
   const isNewUser =
     data.habits.total === 0 &&
@@ -200,61 +196,15 @@ export function DashboardView({
     data.streak === 0;
 
   return (
-    <div className="space-y-8">
-      <FadeIn>
-        <MascotCard progress={progress} />
-      </FadeIn>
-
-      {/* Hero */}
-      <FadeIn>
-        <div className="hero-surface relative overflow-hidden rounded-3xl px-6 py-7 text-white shadow-xl sm:px-8 sm:py-8">
-          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-3">
-              <p className="text-sm font-medium text-white/80">
-                {formatFullDate(data.today, dateLocale)}
-              </p>
-              <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-                {t("greeting", { time: t(timeOfDay), name: firstName })}
-              </h1>
-              <p className="max-w-md text-sm text-white/80">
-                {tasksLeft > 0
-                  ? t("nudgeTasks", { count: tasksLeft, percent: potentialPercent })
-                  : data.productivity.todosTotal > 0
-                    ? t("allDoneToday")
-                    : recapPending
-                      ? t("recapPending")
-                      : t("recapDone")}
-              </p>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <HeroChip className="bg-amber-400/25 ring-amber-200/30">
-                  <Flame className="size-3.5 text-amber-200" />
-                  {data.streak > 0 ? t("streakLabel", { days: data.streak }) : t("streakStart")}
-                </HeroChip>
-                <HeroChip>
-                  <CheckSquare className="size-3.5" />
-                  {data.productivity.todosCompleted}/{data.productivity.todosTotal} {t("productivity")}
-                </HeroChip>
-                <HeroChip>
-                  <ListTodo className="size-3.5" />
-                  {data.habits.doneToday}/{data.habits.total} {t("habits")}
-                </HeroChip>
-              </div>
-            </div>
-            <div className="flex items-center gap-6">
-              <HeroWeekBars week={week} locale={dateLocale} />
-              <ProgressRing value={percent}>
-                <div>
-                  <div className="font-heading text-3xl font-bold">
-                    <CountUp value={percent} format={(n) => `${Math.round(n)}%`} />
-                  </div>
-                  <div className="mx-auto max-w-[6rem] text-[11px] leading-tight text-white/80">
-                    {t("todayProgress")}
-                  </div>
-                </div>
-              </ProgressRing>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-6 md:space-y-8">
+      <FadeIn className="space-y-6">
+        <GreetingCard
+          progress={progress}
+          firstName={firstName}
+          today={data.today}
+          timeOfDay={timeOfDay}
+          action={action}
+        />
       </FadeIn>
 
       {isNewUser ? (
@@ -263,8 +213,8 @@ export function DashboardView({
         </FadeIn>
       ) : null}
 
-      {/* Quick actions */}
-      <FadeIn delay={0.08} className="-mt-2 flex flex-wrap gap-2">
+      {/* Quick actions; on mobile the + button has them */}
+      <FadeIn delay={0.08} className="-mt-2 hidden flex-wrap gap-2 md:flex">
         <Button className="gap-2 rounded-full" onClick={() => openQuickAdd()}>
           <Zap className="h-4 w-4" /> {t("quickAdd")}
         </Button>
@@ -284,8 +234,17 @@ export function DashboardView({
         </Button>
       </FadeIn>
 
+      <FadeIn delay={0.05} className="md:hidden">
+        <SummaryStrip
+          expenseToday={data.finance.expenseToday}
+          budget={progress.budget}
+          habits={{ done: habitsDone, total: data.habits.total }}
+          currency={data.currency}
+        />
+      </FadeIn>
+
       {/* Stat cards */}
-      <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+      <Stagger className="hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <StatCard
           title={t("finance")}
           icon={Wallet}
@@ -300,7 +259,7 @@ export function DashboardView({
           icon={ListTodo}
           href="/productivity/habits"
           accent="habit"
-          value={`${data.habits.doneToday} / ${data.habits.total}`}
+          value={`${habitsDone} / ${data.habits.total}`}
           detail={data.habits.total === 0 ? t("noHabits") : t("habitsToday")}
           trend={week.map((d) => Math.round(d.habitsRatio * 100))}
         />
@@ -309,7 +268,7 @@ export function DashboardView({
           icon={CheckSquare}
           href="/productivity/todos"
           accent="task"
-          value={`${data.productivity.todosCompleted} / ${data.productivity.todosTotal}`}
+          value={`${tasksDone} / ${data.productivity.todosTotal}`}
           detail={t("tasksToday")}
           trend={week.map((d) => d.tasks)}
         />
@@ -356,127 +315,80 @@ export function DashboardView({
         />
       </Stagger>
 
-      {/* Weekly activity + priorities */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <FadeIn delay={0.1} className="lg:col-span-2">
-          <Card className="h-full">
-            <CardHeader>
-              <CardTitle>{t("weeklyActivity")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <WeeklyActivityChart data={week} />
-            </CardContent>
-          </Card>
-        </FadeIn>
-        <FadeIn delay={0.16}>
-          <WeeklyPriorities />
-        </FadeIn>
-      </div>
-
-      {/* Tasks + activity */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-4 [&>*]:grid">
         <FadeIn delay={0.1}>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>{t("todayTasks")}</CardTitle>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-1"
-                nativeButton={false}
-                render={<Link href="/productivity/todos" />}
-              >
-                {t("seeAll")} <ArrowRight className="size-4" />
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {data.todayTodos.length === 0 ? (
-                <EmptyState
-                  icon={ListChecks}
-                  title={t("noTasks")}
-                  description={tasksLeft <= 0 ? t("allCaughtUp") : undefined}
-                  action={
-                    <Button size="sm" variant="outline" className="gap-1.5 rounded-full" onClick={openTodo}>
-                      <Plus className="size-4" /> {t("addTask")}
-                    </Button>
-                  }
-                />
-              ) : (
-                <ul className="divide-y">
-                  {data.todayTodos.map((todo) => (
-                    <TodoItem key={todo.id} todo={todo} today={data.today} onToggle={toggleTodo} />
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+          <TodayTasks tasks={data.tasks} today={data.today} isDone={isTodoDone} onToggle={toggleTodo} />
         </FadeIn>
-
-        <FadeIn delay={0.16}>
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("activityFeed")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {data.recentActivities.length === 0 ? (
-                <EmptyState icon={ActivityIcon} title={t("noActivity")} description={t("activityHint")} />
-              ) : (
-                <ul className="space-y-4">
-                  {data.recentActivities.map((activity) => {
-                    const isMoney = activity.type === "income" || activity.type === "expense";
-                    const title = isMoney
-                      ? categoryLabel(activity.title)
-                      : activity.title || t(`activity.${activity.type}`);
-                    return (
-                      <li key={activity.id} className="flex items-center gap-4">
-                        <div className="h-2 w-2 shrink-0 rounded-full bg-primary" />
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <p className="truncate text-sm font-medium leading-none">{title}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {t(`activity.${activity.type}`)}
-                            {isMoney && activity.amount !== undefined && ` · ${money(activity.amount)}`}
-                            {" · "}
-                            <span suppressHydrationWarning>
-                              {formatDistanceToNow(new Date(activity.at), { addSuffix: true, locale: dateLocale })}
-                            </span>
-                          </p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+        <FadeIn delay={0.14}>
+          <TodayHabits
+            habits={data.habits.list}
+            isDone={(id) => isHabitDone(id, data.today)}
+            onToggle={(id, done) => toggleHabit(id, data.today, done)}
+          />
         </FadeIn>
       </div>
-    </div>
-  );
-}
 
-/** Seven slim bars of daily activity, sitting left of the progress ring in the hero. */
-function HeroWeekBars({ week, locale }: { week: DashboardData["week"]; locale: Locale }) {
-  const reduce = useReducedMotion();
-  if (!week.length) return null;
-  const today = week[week.length - 1]?.date;
-  return (
-    <div className="hidden items-end gap-1.5 sm:flex" aria-hidden>
-      {week.map((d, i) => (
-        <div key={d.date} className="flex flex-col items-center gap-1">
-          <div className="flex h-12 w-2.5 items-end overflow-hidden rounded-full bg-white/15">
-            <motion.div
-              className={`w-full rounded-full ${d.date === today ? "bg-white" : "bg-white/55"}`}
-              style={{ height: `${Math.max(6, d.activity)}%`, transformOrigin: "bottom" }}
-              initial={reduce ? false : { scaleY: 0 }}
-              animate={reduce ? false : { scaleY: 1 }}
-              transition={{ delay: 0.35 + i * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </div>
-          <span className="text-[9px] uppercase text-white/80">
-            {format(dateKeyToLocalDate(d.date), "EEEEE", { locale })}
-          </span>
+      {/* The insights leave when there are none; the money card then takes the row. */}
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-4">
+        <RecentMoney
+          transactions={data.recentTransactions}
+          today={data.today}
+          currency={data.currency}
+          className="lg:only:col-span-2"
+        />
+        {isNewUser ? null : <TodayInsights currency={data.currency} />}
+      </div>
+
+      {/* Weekly activity + priorities */}
+      <div className="grid gap-6 lg:grid-cols-3 lg:gap-4">
+        <div className="lg:order-last">
+          <WeeklyPriorities />
         </div>
-      ))}
+        <Card className="h-full lg:col-span-2">
+          <CardHeader>
+            <CardTitle>{t("weeklyActivity")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <WeeklyActivityChart data={week} />
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="hidden md:flex">
+        <CardHeader>
+          <CardTitle>{t("activityFeed")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {data.recentActivities.length === 0 ? (
+            <EmptyState icon={ActivityIcon} title={t("noActivity")} description={t("activityHint")} />
+          ) : (
+            <ul className="space-y-4">
+              {data.recentActivities.map((activity) => {
+                const isMoney = activity.type === "income" || activity.type === "expense";
+                const title = isMoney
+                  ? categoryLabel(activity.title)
+                  : activity.title || t(`activity.${activity.type}`);
+                return (
+                  <li key={activity.id} className="flex items-center gap-4">
+                    <div className="h-2 w-2 shrink-0 rounded-full bg-primary" />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="truncate text-sm font-medium leading-none">{title}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {t(`activity.${activity.type}`)}
+                        {isMoney && activity.amount !== undefined && ` · ${money(activity.amount)}`}
+                        {" · "}
+                        <span suppressHydrationWarning>
+                          {formatDistanceToNow(new Date(activity.at), { addSuffix: true, locale: dateLocale })}
+                        </span>
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
