@@ -50,7 +50,7 @@ const SHEET = cn(
   // Drag handle, visual only.
   "max-md:before:mx-auto max-md:before:h-1 max-md:before:w-10 max-md:before:rounded-full max-md:before:bg-muted-foreground/30",
   // Keeps a focused field clear of the sticky footer.
-  "max-md:has-data-[slot=dialog-footer]:scroll-pb-36",
+  "max-md:has-data-[slot=dialog-footer]:scroll-pb-24",
   "max-md:[&_[data-slot=input]]:h-11 max-md:[&_[data-slot=select-trigger]]:h-11 max-md:[&_select]:h-11 max-md:[&_select]:text-base",
   "md:top-1/2 md:left-1/2 md:max-w-sm md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:duration-100 md:data-open:zoom-in-95 md:data-closed:zoom-out-95"
 )
@@ -122,6 +122,13 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * On mobile the buttons share one row in equal widths, to leave room for the form above
+ * the keyboard. A label that does not fit its share moves to a row of its own.
+ */
+const FOOTER_ROW =
+  "max-md:flex-wrap max-md:*:grow max-md:*:basis-[calc((100%-0.5rem)/2)] max-md:[&:has(>:nth-child(3))>*]:basis-[calc((100%-1rem)/3)]"
+
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -134,7 +141,8 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "sticky bottom-0 -mx-4 flex flex-col-reverse gap-2 border-t bg-[color-mix(in_oklab,var(--muted)_50%,var(--popover))] p-4 max-md:pb-[calc(1rem+env(safe-area-inset-bottom))] max-md:*:data-[slot=button]:h-11 md:flex-row md:justify-end md:rounded-b-xl",
+        "sticky bottom-0 -mx-4 flex gap-2 border-t bg-[color-mix(in_oklab,var(--muted)_50%,var(--popover))] p-4 max-md:pb-[calc(1rem+env(safe-area-inset-bottom))] max-md:*:data-[slot=button]:h-11 md:justify-end md:rounded-b-xl",
+        FOOTER_ROW,
         className
       )}
       {...props}
