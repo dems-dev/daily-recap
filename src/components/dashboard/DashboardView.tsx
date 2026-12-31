@@ -168,7 +168,7 @@ export function DashboardView({
   const money = useMoney(data.currency);
   const categoryLabel = useCategoryLabel();
   const dateLocale = useDateLocale();
-  const { openPalette, openTransaction, openTodo } = useQuickAdd();
+  const { openQuickAdd, openTransaction, openTodo } = useQuickAdd();
   const toggleTodo = useToggleTodo();
   const locale = useLocale();
 
@@ -265,7 +265,7 @@ export function DashboardView({
 
       {/* Quick actions */}
       <FadeIn delay={0.08} className="-mt-2 flex flex-wrap gap-2">
-        <Button className="gap-2 rounded-full" onClick={() => openPalette()}>
+        <Button className="gap-2 rounded-full" onClick={() => openQuickAdd()}>
           <Zap className="h-4 w-4" /> {t("quickAdd")}
         </Button>
         <Button variant="outline" className="gap-2 rounded-full" onClick={openTransaction}>

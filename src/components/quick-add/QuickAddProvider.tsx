@@ -7,11 +7,12 @@ import { useInvalidate } from "@/hooks/use-json";
 
 /**
  * Only the context and the Ctrl+K listener load eagerly - this provider sits in
- * the dashboard layout, so it runs on every route. The palette (cmdk) and the
- * three dialogs (react-hook-form + zod + date picker) are pulled in the first
+ * the dashboard layout, so it runs on every route. The palette (cmdk), the
+ * mobile sheet and the three dialogs (react-hook-form + zod + date picker) are pulled in the first
  * time they are opened; before that they cost nothing.
  */
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
+const QuickAddSheet = dynamic(() => import("./QuickAddSheet"), { ssr: false });
 const TransactionDialog = dynamic(
   () => import("@/components/finance/TransactionDialog").then((m) => m.TransactionDialog),
   { ssr: false }
@@ -26,8 +27,8 @@ const AiLogDialog = dynamic(
 );
 
 type QuickAddContextValue = {
-  /** Open the palette, optionally with text already typed. */
-  openPalette: (initial?: string) => void;
+  /** Open quick add: a bottom sheet on mobile, the palette from md up. */
+  openQuickAdd: () => void;
   openTransaction: () => void;
   openTodo: () => void;
   /** Let AI turn free text into entries (review dialog). */
@@ -45,7 +46,7 @@ export function useQuickAdd() {
 export function QuickAddProvider({ children }: { children: React.ReactNode }) {
   const invalidate = useInvalidate();
 
-  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"palette" | "sheet" | null>(null);
   const [input, setInput] = useState("");
   const [transactionOpen, setTransactionOpen] = useState(false);
   const [todoOpen, setTodoOpen] = useState(false);
@@ -53,17 +54,20 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
 
   // Once something has been opened we keep it mounted, so closing still animates.
   const [paletteUsed, setPaletteUsed] = useState(false);
+  const [sheetUsed, setSheetUsed] = useState(false);
   const [transactionUsed, setTransactionUsed] = useState(false);
   const [todoUsed, setTodoUsed] = useState(false);
   const [aiUsed, setAiUsed] = useState(false);
 
-  const { data: me } = useMe(open || transactionOpen || todoOpen);
+  const { data: me } = useMe(view !== null || transactionOpen || todoOpen);
   const today = me?.today ?? null;
 
-  const openPalette = useCallback((initial = "") => {
-    setInput(initial);
-    setPaletteUsed(true);
-    setOpen(true);
+  const openQuickAdd = useCallback(() => {
+    // Same breakpoint as the bottom nav. Read on tap, so nothing re-renders on resize.
+    const desktop = window.matchMedia("(min-width: 768px)").matches;
+    setInput("");
+    (desktop ? setPaletteUsed : setSheetUsed)(true);
+    setView(desktop ? "palette" : "sheet");
   }, []);
 
   useEffect(() => {
@@ -71,7 +75,7 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteUsed(true);
-        setOpen((o) => !o);
+        setView((v) => (v === "palette" ? null : "palette"));
       }
     };
     window.addEventListener("keydown", onKey);
@@ -80,7 +84,7 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<QuickAddContextValue>(
     () => ({
-      openPalette,
+      openQuickAdd,
       openTransaction: () => {
         setTransactionUsed(true);
         setTransactionOpen(true);
@@ -94,33 +98,29 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
         setAiText(text);
       },
     }),
-    [openPalette]
+    [openQuickAdd]
   );
+
+  const viewProps = {
+    onOpenChange: (open: boolean) => {
+      if (!open) setView(null);
+    },
+    input,
+    onInputChange: setInput,
+    today,
+    currency: me?.currency,
+    aiEnabled: !!me?.aiEnabled,
+    onAddTransaction: value.openTransaction,
+    onAddTodo: value.openTodo,
+    onAiText: value.openAiLog,
+  };
 
   return (
     <QuickAddContext.Provider value={value}>
       {children}
 
-      {paletteUsed && (
-        <CommandPalette
-          open={open}
-          onOpenChange={setOpen}
-          input={input}
-          onInputChange={setInput}
-          today={today}
-          currency={me?.currency}
-          aiEnabled={!!me?.aiEnabled}
-          onAddTransaction={() => {
-            setTransactionUsed(true);
-            setTransactionOpen(true);
-          }}
-          onAddTodo={() => {
-            setTodoUsed(true);
-            setTodoOpen(true);
-          }}
-          onAiText={setAiText}
-        />
-      )}
+      {paletteUsed && <CommandPalette {...viewProps} open={view === "palette"} />}
+      {sheetUsed && <QuickAddSheet {...viewProps} open={view === "sheet"} />}
 
       {transactionUsed && (
         <TransactionDialog

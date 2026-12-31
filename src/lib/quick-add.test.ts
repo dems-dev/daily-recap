@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import en from "../../messages/en.json";
+import id from "../../messages/id.json";
 import { matchHabit, parseAmount, parseQuickAdd, validateQuickAdd } from "./quick-add";
 
 const TODAY = "2026-09-25";
@@ -140,5 +142,13 @@ describe("validateQuickAdd", () => {
     expect(validateQuickAdd({ kind: "todo", title: "  ", dueDate: null }, TODAY)).toBe("title");
     expect(validateQuickAdd({ kind: "sleep", bedtime: "23:00", wakeTime: "" }, TODAY)).toBe("time");
     expect(validateQuickAdd({ kind: "wish", name: "Sepatu", price: 0, category: "shopping" }, TODAY)).toBe("amount");
+  });
+});
+
+describe("example chips in the quick add sheet", () => {
+  it("are commands the parser understands", () => {
+    for (const { QuickAdd } of [id, en])
+      for (const text of [QuickAdd.exampleExpense, QuickAdd.exampleIncome, QuickAdd.exampleSleep])
+        expect(parseQuickAdd(text, TODAY), text).not.toBeNull();
   });
 });

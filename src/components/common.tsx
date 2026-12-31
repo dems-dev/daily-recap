@@ -109,12 +109,17 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 md:mb-6 md:items-end">
       <div className="space-y-1">
-        <h1 className="font-heading text-3xl font-bold tracking-tight">{title}</h1>
+        <h1 className="font-heading text-2xl font-bold tracking-tight md:text-3xl">{title}</h1>
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+      {children && (
+        // Touch-sized controls on mobile, whatever size the page asked for.
+        <div className="flex max-w-full flex-wrap items-center gap-2 max-md:**:data-[slot=button]:min-h-11 max-md:**:data-[slot=button]:min-w-11 max-md:**:data-[slot=tabs-list]:h-13!">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
