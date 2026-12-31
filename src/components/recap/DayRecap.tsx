@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JournalEditor } from "@/components/journal/JournalEditor";
 import { useCategoryLabel, useMoney } from "@/components/finance/shared";
-import { useToggleHabit } from "@/components/habits/use-toggle-habit";
+import { habitKey, useToggleHabit } from "@/components/habits/use-toggle-habit";
 import { TodoItem } from "@/components/todos/TodoItem";
 import { useToggleTodo } from "@/components/todos/use-toggle-todo";
 import { useQuickAdd } from "@/components/quick-add/QuickAddProvider";
@@ -50,7 +51,11 @@ export function DayRecap({ data }: { data: DayRecapData | null }) {
   const tj = useTranslations("Journal");
   const money = useMoney(data?.currency);
   const categoryLabel = useCategoryLabel();
-  const { toggle: toggleHabit, isDone } = useToggleHabit();
+  const server = useMemo(
+    () => Object.fromEntries((data?.habits ?? []).map((h) => [habitKey(h.id, data!.date), h.done])),
+    [data]
+  );
+  const { toggle: toggleHabit, isDone } = useToggleHabit(server);
   const toggleTodo = useToggleTodo();
   const { openTransaction, openTodo } = useQuickAdd();
   const locale = useLocale();
@@ -69,7 +74,7 @@ export function DayRecap({ data }: { data: DayRecapData | null }) {
   }
 
   const isFuture = data.date > data.today;
-  const habitsDone = data.habits.filter((h) => isDone(h.id, data.date, h.done)).length;
+  const habitsDone = data.habits.filter((h) => isDone(h.id, data.date)).length;
 
   return (
     <div className="space-y-6">
@@ -135,7 +140,7 @@ export function DayRecap({ data }: { data: DayRecapData | null }) {
               ) : (
                 <ul className="space-y-1.5">
                   {data.habits.map((h) => {
-                    const done = isDone(h.id, data.date, h.done);
+                    const done = isDone(h.id, data.date);
                     return (
                       <li key={h.id}>
                         <button

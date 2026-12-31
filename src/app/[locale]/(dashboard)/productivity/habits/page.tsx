@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Archive, ArchiveRestore, Check, Flame, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import { toast } from "@/components/ui/toast";
 import { ConfirmDialog, PageHeader, useDateFormat, useFailureToast } from "@/components/common";
 import { HabitDialog } from "@/components/habits/HabitDialog";
 import { HabitIcon } from "@/components/habits/HabitIcon";
-import { useToggleHabit } from "@/components/habits/use-toggle-habit";
+import { habitKey, useToggleHabit } from "@/components/habits/use-toggle-habit";
 import type { HabitDTO, HabitsResponse } from "@/components/habits/habit-types";
 import { sendJson, useInvalidate, useJson } from "@/hooks/use-json";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,11 @@ export default function HabitsPage() {
   const formatDate = useDateFormat();
   const [archived, setArchived] = useState(false);
   const { data } = useJson<HabitsResponse>(`/api/habits${archived ? "?archived=1" : ""}`);
-  const { toggle, isDone } = useToggleHabit();
+  const server = useMemo(
+    () => Object.fromEntries((data?.habits ?? []).flatMap((h) => Object.entries(h.days).map(([day, done]) => [habitKey(h.id, day), done]))),
+    [data]
+  );
+  const { toggle, isDone } = useToggleHabit(server);
   const invalidate = useInvalidate();
   const onFail = useFailureToast();
   const [dialog, setDialog] = useState<{ habit: HabitDTO | null } | null>(null);
@@ -44,7 +48,7 @@ export default function HabitsPage() {
     }
   };
 
-  const doneToday = data ? data.habits.filter((h) => isDone(h.id, data.today, h.days[data.today])).length : 0;
+  const doneToday = data ? data.habits.filter((h) => isDone(h.id, data.today)).length : 0;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -97,7 +101,7 @@ export default function HabitsPage() {
                   {!archived && (
                     <div className="flex gap-1" role="group" aria-label={t("last7Days", { name: habit.name })}>
                       {data.days.map((day) => {
-                        const done = isDone(habit.id, day, habit.days[day]);
+                        const done = isDone(habit.id, day);
                         const isToday = day === data.today;
                         return (
                           <button
