@@ -10,7 +10,7 @@ import {
 import type { DayRow } from "@/lib/insights";
 import { isMood, MOOD_SCORE, serializeJournal } from "@/lib/journal";
 import type { CurrentUser } from "@/lib/session";
-import { compareTodos, serializeTodo } from "@/lib/todos";
+import { compareTodos, serializeTodo, todayTodosWhere } from "@/lib/todos";
 import { periodHighlights, periodRange, periodStats, previousRange, type Period } from "@/lib/recap";
 import { instantToLocalTime } from "@/lib/sleep";
 
@@ -156,18 +156,21 @@ async function dayRecap(user: CurrentUser, date: DateKey, today: DateKey) {
   const day = dateKeyToDate(date);
   const bounds = dayBoundsInTz(date, user.timezone);
 
-  const [finances, completedTodos, openTodos, habits, journal, sleep] = await Promise.all([
+  const [finances, todos, habits, journal, sleep] = await Promise.all([
     prisma.finance.findMany({ where: { userId: user.id, date: day }, orderBy: { createdAt: "asc" } }),
     prisma.todo.findMany({
-      where: { userId: user.id, isCompleted: true, completedAt: { gte: bounds.start, lt: bounds.end } },
-    }),
-    // Still open and due that day (or, for today, overdue too).
-    prisma.todo.findMany({
-      where: {
-        userId: user.id,
-        isCompleted: false,
-        dueDate: date === today ? { lte: day } : day,
-      },
+      where:
+        // Today counts the same tasks as the Today page and the To-Do list.
+        date === today
+          ? todayTodosWhere(user.id, day, bounds)
+          : // Other days: completed that day, or still open and due that day.
+            {
+              userId: user.id,
+              OR: [
+                { isCompleted: true, completedAt: { gte: bounds.start, lt: bounds.end } },
+                { isCompleted: false, dueDate: day },
+              ],
+            },
     }),
     prisma.habit.findMany({
       where: { userId: user.id, isActive: true },
@@ -198,8 +201,8 @@ async function dayRecap(user: CurrentUser, date: DateKey, today: DateKey) {
       })),
     },
     todos: {
-      completed: completedTodos.map(serializeTodo),
-      open: openTodos.map(serializeTodo).sort(compareTodos),
+      completed: todos.filter((t) => t.isCompleted).map(serializeTodo),
+      open: todos.filter((t) => !t.isCompleted).map(serializeTodo).sort(compareTodos),
     },
     habits: habits
       // Habits created after this day didn't exist yet.
