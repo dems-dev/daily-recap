@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeInsights, percentChange, type DayRow } from "./insights";
+import { computeInsights, percentChange, topPatterns, type DayRow } from "./insights";
 
 function day(i: number, patch: Partial<DayRow> = {}): DayRow {
   const date = new Date(Date.UTC(2026, 6, 1 + i)); // from Wed 1 Jul 2026
@@ -92,5 +92,16 @@ describe("percentChange", () => {
     expect(percentChange(120, 100)).toBe(20);
     expect(percentChange(80, 100)).toBe(-20);
     expect(percentChange(50, 0)).toBeNull();
+  });
+});
+
+describe("topPatterns", () => {
+  it("leaves out journal consistency, which even an empty account gets", () => {
+    const empty = Array.from({ length: 90 }, (_, i) => ({
+      date: `d${i}`, weekday: i % 7, expense: 0, mood: null, habitsDone: 0, habitsTotal: 0, todosDone: 0, sleepMinutes: null,
+    }));
+    const insights = computeInsights(empty);
+    expect(insights.map((i) => i.key)).toEqual(["journalConsistency"]);
+    expect(topPatterns(insights)).toEqual([]);
   });
 });

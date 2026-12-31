@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Prisma, Todo } from "@prisma/client";
-import { dateToKey, isDateKey } from "@/lib/date";
+import { dateToKey, isDateKey, type DateKey } from "@/lib/date";
 
 export const TODO_PRIORITIES = ["high", "medium", "low"] as const;
 export const TODO_CATEGORIES = ["work", "personal", "errands", "study"] as const;
@@ -57,6 +57,19 @@ export function compareTodos(
   const pb = PRIORITY_RANK[b.priority ?? ""] ?? 3;
   if (pa !== pb) return pa - pb;
   return a.createdAt < b.createdAt ? 1 : -1;
+}
+
+/**
+ * Order on the Today page: due by today first, then priority. Whether a task is
+ * done does not count, so ticking one leaves it where it is.
+ */
+export function compareForToday(today: DateKey) {
+  type Row = Parameters<typeof compareTodos>[0];
+  const rank = (t: Row) => (t.dueDate && t.dueDate <= today ? 0 : 1);
+  return (a: Row, b: Row) =>
+    rank(a) - rank(b) ||
+    (PRIORITY_RANK[a.priority ?? ""] ?? 3) - (PRIORITY_RANK[b.priority ?? ""] ?? 3) ||
+    compareTodos({ ...a, isCompleted: false }, { ...b, isCompleted: false });
 }
 
 export type TodoDTO = ReturnType<typeof serializeTodo>;

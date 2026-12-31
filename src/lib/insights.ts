@@ -166,6 +166,14 @@ export function computeInsights(rows: DayRow[]): Insight[] {
     .sort((a, b) => b.strength - a.strength);
 }
 
+/**
+ * The strongest patterns, for the Today page. Journal consistency is left out:
+ * it is there for every account, even an empty one.
+ */
+export function topPatterns(insights: Insight[], count = 2): Insight[] {
+  return insights.filter((i) => i.key !== "journalConsistency").slice(0, count);
+}
+
 /** Percent change from `previous` to `current`; null when there's no baseline. */
 export function percentChange(current: number, previous: number) {
   if (previous === 0) return null;

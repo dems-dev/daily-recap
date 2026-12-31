@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enUS, id as idLocale } from "date-fns/locale";
 import id from "../../messages/id.json";
 import { todayKey } from "./date";
-import { formatFullDate, timeOfDay } from "./user-clock";
+import { dayAction, formatFullDate, timeOfDay } from "./user-clock";
 
 const TZ = "Asia/Jakarta";
 /** What the clock in Jakarta shows, as an instant. */
@@ -16,6 +16,14 @@ it.each([
   ["18:00", "night"], ["23:59", "night"],
 ])("pukul %s WIB: %s", (time, expected) => {
   expect(timeOfDay(wib(time), TZ)).toBe(expected);
+});
+
+it.each([
+  ["00:00", "recapYesterday"], ["10:59", "recapYesterday"],
+  ["11:00", null], ["16:59", null],
+  ["17:00", "closeDay"], ["23:59", "closeDay"],
+])("tombol kartu sapaan pukul %s WIB: %s", (time, expected) => {
+  expect(dayAction(wib(time), TZ)).toBe(expected);
 });
 
 // The runtime's own zone stands in for the server (UTC) and for browsers elsewhere.
