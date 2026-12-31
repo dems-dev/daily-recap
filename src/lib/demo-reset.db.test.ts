@@ -115,6 +115,8 @@ describe.skipIf(!LOCAL_DB)("resetDemo against local Postgres", { timeout: 60_000
     });
     expect(await bcrypt.compare(DEMO_PASSWORD, user.password)).toBe(true);
     expect(user.finances.length).toBeGreaterThan(100);
+    const weeks = Map.groupBy(user.weeklyPriorities, (row) => row.weekStart.getTime());
+    for (const rows of weeks.values()) expect(new Set(rows.map((row) => row.title)).size).toBe(3);
     expect(first.totalXp).toBe(user.xpDays.reduce((sum, row) => sum + row.xp, 0));
   });
 

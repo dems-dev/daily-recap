@@ -25,6 +25,12 @@ export function at(key: DateKey, h: number) {
   return new Date(start + h * 3_600_000)
 }
 
+/**
+ * When a row of day `key` was logged. The nightly reset starts at 03:00, so
+ * today's hours are squeezed into 00:00-03:00: same order, never in the future.
+ */
+const loggedAt = (key: DateKey, h: number, today: DateKey) => at(key, key === today ? h / 8 : h)
+
 const roundTo = (x: number, step: number) => Math.round(x / step) * step
 
 /** mulberry32, a small PRNG. Every call starts over, so every reset draws the same numbers. */
@@ -42,6 +48,11 @@ export function createRandom() {
     chance: (p: number) => rand() < p,
     between: (min: number, max: number) => min + rand() * (max - min),
     pick: <T>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)],
+    /** `n` different items. */
+    sample: <T>(xs: readonly T[], n: number) => {
+      const rest = [...xs]
+      return Array.from({ length: Math.min(n, rest.length) }, () => rest.splice(Math.floor(rand() * rest.length), 1)[0])
+    },
   }
 }
 export type Random = ReturnType<typeof createRandom>
@@ -192,7 +203,8 @@ export function buildDemoDays(userId: string, today: DateKey, { rand, chance, be
       const p = h.name.startsWith('Olahraga') && isWeekend ? h.p + 0.2 : h.p
       if ((!isToday || h.icon === '💧') && chance(p)) {
         kept++
-        habitLogs.push({ habit: index, date, completed: true, createdAt: at(day, 20), updatedAt: at(day, 20) })
+        const loggedTime = loggedAt(day, 20, today)
+        habitLogs.push({ habit: index, date, completed: true, createdAt: loggedTime, updatedAt: loggedTime })
       }
     }
     const habitScore = kept / DEMO_HABITS.length
@@ -201,9 +213,12 @@ export function buildDemoDays(userId: string, today: DateKey, { rand, chance, be
     const moodScore = Math.max(1, Math.min(5, Math.round(1.6 + 3 * habitScore + sleepEffect + between(-0.9, 0.9) + (isWeekend ? 0.4 : 0))))
     const mood = MOODS[moodScore - 1]
 
-    // Money
-    const tx = (type: 'income' | 'expense', amount: number, category: string, description: string, hour: number) =>
-      finances.push({ userId, type, amount, category, description, date, createdAt: at(day, hour), updatedAt: at(day, hour) })
+    // Money (today: nothing after 13:00, so no dinner at noon)
+    const tx = (type: 'income' | 'expense', amount: number, category: string, description: string, hour: number) => {
+      if (isToday && hour > 13) return
+      const loggedTime = loggedAt(day, hour, today)
+      finances.push({ userId, type, amount, category, description, date, createdAt: loggedTime, updatedAt: loggedTime })
+    }
 
     if (day.endsWith('-01')) tx('income', 12_500_000, 'salary', 'Gaji bulanan', 9)
     if (day.endsWith('-15') && chance(0.7)) tx('income', roundTo(between(1_000_000, 3_500_000), 50_000), 'freelance', 'Proyek desain web', 16)
@@ -221,10 +236,11 @@ export function buildDemoDays(userId: string, today: DateKey, { rand, chance, be
     for (let i = 0; i < done; i++) {
       const hour = 9 + i * 2
       if (isToday && hour > 13) break
+      const completedAt = loggedAt(day, hour, today)
       todos.push({
         userId, title: pick(TODO_TITLES), priority: pick(['high', 'medium', 'low', null]),
         category: pick(['work', 'work', 'personal', 'errands']), isCompleted: true,
-        completedAt: at(day, hour), dueDate: chance(0.5) ? date : null, createdAt: at(addDays(day, -1), 18),
+        completedAt, dueDate: chance(0.5) ? date : null, createdAt: at(addDays(day, -1), 18), updatedAt: completedAt,
       })
     }
 
