@@ -42,6 +42,22 @@ export function idealWeightRange(heightCm: number): { min: number; max: number }
   return { min: 18.5 * m * m, max: 24.9 * m * m };
 }
 
+/**
+ * The goal to calculate with: follow the target weight if set, else the BMI
+ * category. A target below the healthy range counts as the bottom of that
+ * range, so an underweight person never gets "lose".
+ */
+export function goalFor(weightKg: number | null, heightCm: number | null, targetKg?: number): Goal | null {
+  if (!weightKg) return null;
+  if (targetKg) {
+    const target = heightCm ? Math.max(targetKg, idealWeightRange(heightCm).min) : targetKg;
+    if (weightKg > target + 0.5) return "lose";
+    if (weightKg < target - 0.5) return "gain";
+    return "maintain";
+  }
+  return heightCm ? goalForCategory(bmiCategory(bmi(weightKg, heightCm))) : null;
+}
+
 /** Mifflin–St Jeor basal metabolic rate (kcal/day). */
 export function bmr(sex: Sex, weightKg: number, heightCm: number, age: number): number {
   const base = 10 * weightKg + 6.25 * heightCm - 5 * age;
@@ -72,4 +88,9 @@ export function macros(calories: number, weightKg: number) {
 
 export function ageFromBirthYear(birthYear: number, now = new Date()): number {
   return Math.max(0, now.getFullYear() - birthYear);
+}
+
+/** Under 18, where none of the adult formulas here apply. An unknown birth year counts as adult. */
+export function isMinor(birthYear: number | undefined, now = new Date()): boolean {
+  return birthYear ? ageFromBirthYear(birthYear, now) < 18 : false;
 }

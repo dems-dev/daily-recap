@@ -16,16 +16,14 @@ import { type MealDTO, MEAL_TYPES, type MealType } from "@/lib/meals";
 import type { BodyMetricDTO } from "@/lib/body-metrics";
 import { todayKey } from "@/lib/date";
 import {
-  bmi as calcBmi,
-  bmiCategory,
-  goalForCategory,
+  goalFor,
   bmr as calcBmr,
   tdee as calcTdee,
   targetCalories,
   ageFromBirthYear,
+  isMinor,
   type Sex,
   type ActivityLevel,
-  type Goal,
 } from "@/lib/body-insights";
 
 const PROFILE_KEY = "dr.body.profile";
@@ -98,7 +96,8 @@ export default function NutritionPage() {
   const totalCarb = meals.reduce((s, m) => s + (m.carbs ?? 0), 0);
   const totalFat = meals.reduce((s, m) => s + (m.fat ?? 0), 0);
 
-  // Calorie target from the Body Metrics profile.
+  // Calorie target from the Body Metrics profile. None under 18: the formulas are for adults.
+  const minor = isMinor(profile.birthYear);
   const calTarget = useMemo(() => {
     const metrics = bodyData?.metrics ?? [];
     const latest = metrics[0];
@@ -106,12 +105,11 @@ export default function NutritionPage() {
     let height: number | null = null;
     for (const m of metrics) if (m.height) { height = m.height; break; }
     const age = profile.birthYear ? ageFromBirthYear(profile.birthYear) : null;
-    if (!weight || !height || !profile.sex || !age || !profile.activity) return null;
-    let goal: Goal;
-    if (profile.target) goal = weight > profile.target + 0.5 ? "lose" : weight < profile.target - 0.5 ? "gain" : "maintain";
-    else goal = goalForCategory(bmiCategory(calcBmi(weight, height)));
+    if (minor || !weight || !height || !profile.sex || !age || !profile.activity) return null;
+    const goal = goalFor(weight, height, profile.target);
+    if (!goal) return null;
     return Math.round(targetCalories(calcTdee(calcBmr(profile.sex, weight, height, age), profile.activity), goal));
-  }, [bodyData, profile]);
+  }, [bodyData, profile, minor]);
 
   const resetMeal = () => {
     setMName("");
@@ -214,7 +212,7 @@ export default function NutritionPage() {
                   {totalCal <= calTarget ? t("remaining", { n: calTarget - totalCal }) : t("over", { n: totalCal - calTarget })}
                 </p>
               </>
-            ) : (
+            ) : minor ? null : (
               <p className="text-xs text-muted-foreground">{t("setTargetHint")}</p>
             )}
             <div className="grid grid-cols-3 gap-2 pt-1 text-center text-sm">
