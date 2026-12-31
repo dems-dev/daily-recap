@@ -21,6 +21,11 @@ export function useInvalidate() {
   return useContext(DataVersionContext).invalidate;
 }
 
+/** Goes up on every invalidate, for pages whose data comes from the server render. */
+export function useDataVersion() {
+  return useContext(DataVersionContext).version;
+}
+
 type Result<T> = { key: string | null; data: T | null; error: string | null };
 
 /**

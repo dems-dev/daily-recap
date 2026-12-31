@@ -11,7 +11,8 @@ import {
   monthRange,
   todayKey,
 } from "@/lib/date";
-import { compareTodos, serializeTodo, todayTodosWhere } from "@/lib/todos";
+import { currentStreak as habitStreak } from "@/lib/habits";
+import { compareForToday, compareTodos, serializeTodo, todayTodosWhere } from "@/lib/todos";
 import { isMood } from "@/lib/journal";
 import type { CurrentUser } from "@/lib/session";
 
@@ -57,13 +58,16 @@ export async function buildDashboard(user: CurrentUser) {
     prisma.todo.findMany({ where: todayTodosWhere(userId, todayDate, todayBounds) }),
     prisma.habit.findMany({
       where: { userId, isActive: true },
-      select: { id: true, logs: { where: { date: todayDate, completed: true }, select: { id: true } } },
+      orderBy: { createdAt: "asc" },
+      // Every completed day, like GET /api/habits, so both show the same streak.
+      select: { id: true, name: true, icon: true, logs: { where: { completed: true }, select: { date: true } } },
     }),
     prisma.finance.findMany({
       where: { userId },
-      orderBy: { createdAt: "desc" },
+      // Recurring transactions are written in one go; the latest date breaks the tie.
+      orderBy: [{ createdAt: "desc" }, { date: "desc" }],
       take: 5,
-      select: { id: true, type: true, category: true, description: true, amount: true, createdAt: true },
+      select: { id: true, type: true, category: true, description: true, amount: true, date: true, createdAt: true },
     }),
     prisma.journal.findMany({
       where: { userId },
@@ -120,6 +124,10 @@ export async function buildDashboard(user: CurrentUser) {
 
   const todayTodos = todos.map(serializeTodo).sort(compareTodos);
   const habitsTotal = habits.length;
+  const habitList = habits.map(({ logs, ...habit }) => {
+    const done = new Set(logs.map((l) => dateToKey(l.date)));
+    return { ...habit, done: done.has(today), streak: habitStreak(done, today) };
+  });
 
   // --- Per-day buckets over the activity window (shared by trends and streak) ---
   const expenseByDay = new Map<string, number>();
@@ -176,7 +184,15 @@ export async function buildDashboard(user: CurrentUser) {
     today,
     currency: user.currency,
     finance: { income, expense, balance: income - expense, expenseToday: sum("expense", true) },
-    habits: { total: habitsTotal, doneToday: habits.filter((h) => h.logs.length > 0).length },
+    recentTransactions: recentFinances.slice(0, 3).map((f) => ({
+      id: f.id,
+      type: f.type,
+      category: f.category,
+      description: f.description,
+      amount: f.amount,
+      date: dateToKey(f.date),
+    })),
+    habits: { total: habitsTotal, doneToday: habitList.filter((h) => h.done).length, list: habitList },
     mind: {
       mood: journal && isMood(journal.mood) ? journal.mood : null,
       hasReflection: !!journal?.content.trim(),
@@ -190,6 +206,8 @@ export async function buildDashboard(user: CurrentUser) {
     streak,
     week,
     todayTodos: todayTodos.slice(0, 6),
+    /** All of today's tasks, in the order the Today page lists them. */
+    tasks: [...todayTodos].sort(compareForToday(today)),
     recentActivities,
   };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,8 @@ import { WishlistTab } from "@/components/finance/WishlistTab";
 
 export default function FinancePage() {
   const t = useTranslations("Finance");
-  const [tab, setTab] = useState("transactions");
+  // The Today page links straight to the budgets.
+  const [tab, setTab] = useState(useSearchParams().get("tab") === "budget" ? "budget" : "transactions");
   // null until the server tells us the current month in the user's timezone.
   const [month, setMonth] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);

@@ -46,6 +46,10 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-hero: var(--hero);
+  --color-greet-morning: var(--greet-morning);
+  --color-greet-afternoon: var(--greet-afternoon);
+  --color-greet-evening: var(--greet-evening);
+  --color-greet-night: var(--greet-night);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -72,6 +76,12 @@
   --mind: oklch(0.62 0.18 12);     /* rose */
   --sleep: oklch(0.55 0.15 325);   /* plum */
   --focus: oklch(0.6 0.12 200);    /* cyan */
+
+  /* Greeting card on the Today page, by time of day */
+  --greet-morning: oklch(0.95 0.045 90);
+  --greet-afternoon: oklch(0.94 0.035 230);
+  --greet-evening: oklch(0.93 0.045 55);
+  --greet-night: oklch(0.91 0.04 275);
 
   --background: oklch(0.973 0.003 264); /* #f5f6f8 */
   --foreground: oklch(0.15 0.02 260);
@@ -127,6 +137,11 @@
   --mind: oklch(0.72 0.17 12);
   --sleep: oklch(0.74 0.14 325);
   --focus: oklch(0.72 0.12 200);
+
+  --greet-morning: oklch(0.27 0.04 90);
+  --greet-afternoon: oklch(0.27 0.045 235);
+  --greet-evening: oklch(0.27 0.05 50);
+  --greet-night: oklch(0.25 0.06 278);
 
   --background: oklch(0.12 0.02 260);
   --foreground: oklch(0.98 0.01 260);
