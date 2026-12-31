@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDateFormat, useFailureToast } from "@/components/common";
+import { RoundCheck } from "@/components/dashboard/TodaySection";
 import { sendJson, useInvalidate, useJson } from "@/hooks/use-json";
 import { MAX_PRIORITIES, RECOMMENDED_PRIORITIES } from "@/lib/plans";
 import { cn } from "@/lib/utils";
@@ -100,8 +101,16 @@ export function WeeklyPriorities({ date, title, emptyHint }: { date?: string; ti
             {total === 0 && <p className="text-sm text-muted-foreground">{emptyHint ?? t("empty", { n: RECOMMENDED_PRIORITIES })}</p>}
             <ul className="space-y-1">
               {data.priorities.map((p, i) => (
-                <li key={p.id} className="group flex items-center gap-3 rounded-lg px-1 py-1.5">
+                <li key={p.id} className="group flex items-center gap-3 rounded-lg px-1 py-1.5 max-md:py-0">
+                  <div className="md:hidden">
+                    <RoundCheck
+                      done={p.isDone}
+                      label={t(p.isDone ? "markOpen" : "markDone", { title: p.title })}
+                      onToggle={(isDone) => patch(p.id, { isDone })}
+                    />
+                  </div>
                   <Checkbox
+                    className="max-md:hidden"
                     checked={p.isDone}
                     onCheckedChange={(checked) => patch(p.id, { isDone: checked === true })}
                     aria-label={t(p.isDone ? "markOpen" : "markDone", { title: p.title })}
@@ -138,7 +147,7 @@ export function WeeklyPriorities({ date, title, emptyHint }: { date?: string; ti
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    className="text-muted-foreground"
+                    className="text-muted-foreground max-md:hidden"
                     onClick={() => setEditing({ id: p.id, title: p.title })}
                     aria-label={t("edit", { title: p.title })}
                   >
@@ -147,7 +156,7 @@ export function WeeklyPriorities({ date, title, emptyHint }: { date?: string; ti
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    className="text-muted-foreground"
+                    className="text-muted-foreground max-md:size-11"
                     onClick={() => remove(p.id)}
                     aria-label={t("remove", { title: p.title })}
                   >

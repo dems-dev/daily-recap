@@ -93,7 +93,7 @@ async function clear(tx: Prisma.TransactionClient, userId: string) {
 
 async function fill(tx: Prisma.TransactionClient, userId: string, today: DateKey) {
   const random = createRandom()
-  const { rand, chance, pick } = random
+  const { rand, chance, pick, sample } = random
   const start = addDays(today, 1 - DEMO_DAYS)
 
   // Habits, created on the first day.
@@ -134,10 +134,10 @@ async function fill(tx: Prisma.TransactionClient, userId: string, today: DateKey
   for (let d = periodRange('week', start, 'monday').start; d <= today; d = addDays(d, 7)) {
     const week = periodRange('week', d, 'monday')
     const isCurrent = week.start <= today && today <= week.end
-    for (let i = 0; i < 3; i++) {
+    for (const [i, title] of sample(PRIORITY_POOL, 3).entries()) {
       const isDone = isCurrent ? i === 0 : chance(0.7)
       priorities.push({
-        userId, weekStart: dateKeyToDate(week.start), title: pick(PRIORITY_POOL), order: i,
+        userId, weekStart: dateKeyToDate(week.start), title, order: i,
         isDone, doneAt: isDone ? at(addDays(week.start, 2 + i), 18) : null, createdAt: at(addDays(week.start, -1), 20),
       })
     }

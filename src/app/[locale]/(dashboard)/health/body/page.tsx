@@ -15,16 +15,16 @@ import { BodyMetricDialog } from "@/components/health/BodyMetricDialog";
 import {
   bmi as calcBmi,
   bmiCategory,
-  goalForCategory,
+  goalFor,
   idealWeightRange,
   bmr as calcBmr,
   tdee as calcTdee,
   targetCalories,
   macros as calcMacros,
   ageFromBirthYear,
+  isMinor,
   type Sex,
   type ActivityLevel,
-  type Goal,
 } from "@/lib/body-insights";
 import {
   Line,
@@ -110,22 +110,17 @@ export default function BodyMetricsPage() {
     return null;
   }, [sorted]);
 
-  const range = latestHeight ? idealWeightRange(latestHeight) : null;
+  // Under 18 the weight log and its chart stay, everything based on adult formulas goes.
+  const minor = isMinor(profile.birthYear);
+  const range = latestHeight && !minor ? idealWeightRange(latestHeight) : null;
   const bmiValue = latestWeight && latestHeight ? calcBmi(latestWeight, latestHeight) : null;
-  const category = bmiValue !== null ? bmiCategory(bmiValue) : null;
+  const category = bmiValue !== null && !minor ? bmiCategory(bmiValue) : null;
 
-  // Goal: follow the target weight if set, else the BMI category.
-  const goal: Goal | null = (() => {
-    if (latestWeight && profile.target) {
-      if (latestWeight > profile.target + 0.5) return "lose";
-      if (latestWeight < profile.target - 0.5) return "gain";
-      return "maintain";
-    }
-    return category ? goalForCategory(category) : null;
-  })();
+  const goal = goalFor(latestWeight, latestHeight, profile.target);
+  const targetTooLow = Boolean(range && profile.target && profile.target < round(range.min));
 
   const age = profile.birthYear ? ageFromBirthYear(profile.birthYear) : null;
-  const canCalc = Boolean(latestWeight && latestHeight && profile.sex && age && profile.activity);
+  const canCalc = Boolean(!minor && latestWeight && latestHeight && profile.sex && age && profile.activity);
   const bmrValue = canCalc ? calcBmr(profile.sex as Sex, latestWeight as number, latestHeight as number, age as number) : null;
   const tdeeValue = bmrValue !== null ? calcTdee(bmrValue, profile.activity as ActivityLevel) : null;
   const calTarget = tdeeValue !== null && goal ? targetCalories(tdeeValue, goal) : null;
@@ -295,9 +290,15 @@ export default function BodyMetricsPage() {
                   type="number"
                   step="0.1"
                   value={profile.target ?? ""}
+                  aria-describedby={targetTooLow ? "target-note" : undefined}
                   onChange={(e) => patch({ target: e.target.value ? Number(e.target.value) : undefined })}
                 />
               </div>
+              {targetTooLow && range ? (
+                <p id="target-note" className="col-span-2 text-xs text-muted-foreground">
+                  {t("targetTooLow", { min: round(range.min) })}
+                </p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label htmlFor="activity">{t("activity")}</Label>
@@ -363,41 +364,43 @@ export default function BodyMetricsPage() {
                 </div>
               </div>
             ) : (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t("completeProfile")}</p>
+              <p className="py-6 text-center text-sm text-muted-foreground">{t(minor ? "adultsOnly" : "completeProfile")}</p>
             )}
           </CardContent>
         </Card>
       </div>
 
       {/* Recommendations */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("recTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-5 md:grid-cols-3">
-            {[
-              { title: t("recExercise"), icon: Dumbbell, items: recExercise, color: "text-task" },
-              { title: t("recDiet"), icon: Apple, items: recDiet, color: "text-finance" },
-              { title: t("recLifestyle"), icon: HeartPulse, items: recLifestyle, color: "text-mind" },
-            ].map((col) => (
-              <div key={col.title} className="space-y-2">
-                <div className={`flex items-center gap-2 font-medium ${col.color}`}>
-                  <col.icon className="size-4" /> {col.title}
+      {minor ? null : (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("recTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-5 md:grid-cols-3">
+              {[
+                { title: t("recExercise"), icon: Dumbbell, items: recExercise, color: "text-task" },
+                { title: t("recDiet"), icon: Apple, items: recDiet, color: "text-finance" },
+                { title: t("recLifestyle"), icon: HeartPulse, items: recLifestyle, color: "text-mind" },
+              ].map((col) => (
+                <div key={col.title} className="space-y-2">
+                  <div className={`flex items-center gap-2 font-medium ${col.color}`}>
+                    <col.icon className="size-4" /> {col.title}
+                  </div>
+                  <ul className="space-y-1.5 text-sm text-muted-foreground">
+                    {col.items.map((item, i) => (
+                      <li key={i} className="flex gap-2">
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-current opacity-40" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="space-y-1.5 text-sm text-muted-foreground">
-                  {col.items.map((item, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-current opacity-40" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Weight trend */}
       <Card>
